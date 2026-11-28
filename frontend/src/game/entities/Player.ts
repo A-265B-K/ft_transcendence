@@ -24,7 +24,7 @@ export type PlayerTextures = {
     playerRight1: Texture;
     playerRight2: Texture;
     playerStand: Texture;
-	playerGhost: Texture;
+    playerGhost: Texture;
 };
 
 type Direction = 'up' | 'down' | 'left' | 'right';

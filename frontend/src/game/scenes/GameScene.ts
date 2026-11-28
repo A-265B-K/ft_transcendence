@@ -80,7 +80,7 @@ export class GameScene {
                 playerRight2: textures.playerRight2,
 
                 playerStand: textures.playerStand,
-				playerGhost: textures.playerGhost
+                playerGhost: textures.playerGhost
             },
             this.map.width,
             this.map.height,

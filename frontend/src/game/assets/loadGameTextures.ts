@@ -75,7 +75,7 @@ export type GameTextures = {
 
     playerStand: Texture;
 
-	playerGhost: Texture;
+    playerGhost: Texture;
 
     sword1: Texture;
     sword2: Texture;
@@ -126,7 +126,7 @@ export async function loadGameTextures(): Promise<GameTextures> {
         playerRight2,
 
         playerStand,
-		playerGhost,
+        playerGhost,
         sword1,
         sword2,
         sword3,
@@ -182,7 +182,7 @@ export async function loadGameTextures(): Promise<GameTextures> {
 
         Assets.load(standUrl),
 
-		Assets.load(ghost1Url),
+        Assets.load(ghost1Url),
 
         Assets.load<Texture>(sword1Url),
         Assets.load<Texture>(sword2Url),
@@ -239,7 +239,7 @@ export async function loadGameTextures(): Promise<GameTextures> {
         playerRight2,
 
         playerStand,
-		playerGhost,
+        playerGhost,
 
         sword1,
         sword2,

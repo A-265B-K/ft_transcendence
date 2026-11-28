@@ -1,4 +1,3 @@
-
 export const en = {
     translation: {
         menu: 'Menu',
@@ -30,7 +29,8 @@ export const en = {
             'Saisis ton adresse e-mail et nous t’enverrons un lien pour réinitialiser ton mot de passe.',
         backToLogin: 'Retour à la connexion',
         forgotPasswordEmailRequired: 'Veuillez saisir votre adresse e-mail.',
-        passwordResetRequestFailed: 'Impossible de demander la réinitialisation du mot de passe.',
+        passwordResetRequestFailed:
+            'Impossible de demander la réinitialisation du mot de passe.',
         passwordResetEmailSent:
             'Si un compte existe avec cette adresse e-mail, un lien de réinitialisation a été envoyé.',
         sending: 'Envoi en cours...',
@@ -100,18 +100,21 @@ export const en = {
         confirmNewPassword: 'Confirmer le nouveau mot de passe',
         resetting: 'Réinitialisation en cours...',
         passwordsDoNotMatch: 'Les mots de passe ne correspondent pas.',
-        invalidResetToken: 'Le lien de réinitialisation est invalide ou manquant.',
+        invalidResetToken:
+            'Le lien de réinitialisation est invalide ou manquant.',
         passwordResetFailed: 'Échec de la réinitialisation du mot de passe.',
         passwordResetSuccessful: 'Mot de passe réinitialisé avec succès.',
         backendError: 'Impossible de contacter le serveur.',
         backToMainMenu: 'Retour au menu principal',
 
-        acceptPrivacyPolicy: 'Tu dois accepter la politique de confidentialité.',
+        acceptPrivacyPolicy:
+            'Tu dois accepter la politique de confidentialité.',
         acceptTerms: 'Tu dois accepter les conditions d’utilisation.',
         creatingAccount: 'Création du compte en cours...',
         signupFailed: 'Échec de l’inscription',
         accountCreated: 'Compte créé',
-        backendRegisterError: 'Impossible de contacter le serveur d’inscription.',
+        backendRegisterError:
+            'Impossible de contacter le serveur d’inscription.',
         createAccountToPlay: 'Crée ton compte pour commencer à jouer.',
         username: 'Nom d’utilisateur',
         confirmPassword: 'Confirmer le mot de passe',
@@ -129,15 +132,19 @@ export const en = {
 
         authenticationCode: 'Code d’authentification',
         verify: 'Vérifier',
-        twoFactorVerified: 'Authentification à deux facteurs réussie. Redirection en cours...',
+        twoFactorVerified:
+            'Authentification à deux facteurs réussie. Redirection en cours...',
         twoFactorVerificationFailed: 'Échec de la vérification à deux facteurs',
         loading: 'Chargement...',
 
         enterEmail: 'Saisis d’abord ton adresse e-mail',
-        twoFactorSetupFailed: 'Échec de la configuration de l’authentification à deux facteurs',
-        twoFactorScanQr: 'Scanne ce code QR avec ton application d’authentification',
+        twoFactorSetupFailed:
+            'Échec de la configuration de l’authentification à deux facteurs',
+        twoFactorScanQr:
+            'Scanne ce code QR avec ton application d’authentification',
         twoFactorEnabled: 'Authentification à deux facteurs activée',
-        twoFactorDisableFailed: 'Impossible de désactiver l’authentification à deux facteurs',
+        twoFactorDisableFailed:
+            'Impossible de désactiver l’authentification à deux facteurs',
         twoFactorDisabled: 'Authentification à deux facteurs désactivée',
         generateQrCode: 'Générer un code QR',
         scanQrCode: 'Scanner le code QR',
@@ -151,7 +158,8 @@ export const en = {
         equipArmor: 'Équiper l’armure',
         equippingArmor: 'Équipement de l’armure en cours…',
         requiresCastleLevel: 'Nécessite un château de niveau {{level}}',
-        armorDamageReduction: 'Réduction des dégâts de 20 % pendant 20 secondes',
+        armorDamageReduction:
+            'Réduction des dégâts de 20 % pendant 20 secondes',
         upgrading: 'Amélioration en cours…',
         maxLevel: 'Niveau maximum',
         upgradeCastle: 'Améliorer le château',
