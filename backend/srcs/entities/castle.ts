@@ -84,7 +84,7 @@ export class Castle {
             Date.now() >= this.boulderlandtime
         ) {
             this.attackready = true;
-            this.owner?.namespace.to(this.owner.roomId).emit('boulderready', {
+            this.owner?.namespace.to(this.owner.socketId).emit('boulderready', {
                 ready: true
             });
         }
@@ -116,7 +116,7 @@ export class Castle {
     castleattack(player: Player) {
         if (this.canAttack()) {
             this.boulderlandtime = Date.now() + 1500;
-            this.owner?.namespace.to(this.owner.roomId).emit('boulderready', {
+            this.owner?.namespace.to(this.owner.socketId).emit('boulderready', {
                 ready: false
             });
             this.attackready = false;
