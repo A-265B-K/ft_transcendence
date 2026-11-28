@@ -48,6 +48,13 @@ export function isPositionOccupied(
     return false;
 }
 
+function isnearobstacle(map: GameMap, pos: Vec2) {
+    for (const obstacle of map.getobstacles()) {
+        const obstaclePos: Vec2 = { x: obstacle.x, y: obstacle.y };
+        if (getDistance(pos, obstaclePos) <= obstacle.radius) return true;
+    }
+    return false;
+}
 export function positionIsAllowed(
     map: GameMap,
     players: ReadonlyMap<string, Player>,
@@ -60,7 +67,8 @@ export function positionIsAllowed(
         (player.isAlive() &&
             (isCollidingWithOtherPlayer(players, user.id, pos) ||
                 isCollidingWithCastle(map, players, pos) ||
-                isCollidingWithCatapult(players, pos)))
+                isCollidingWithCatapult(players, pos))) ||
+        isnearobstacle(map, pos)
     );
 }
 
@@ -131,7 +139,9 @@ export function movePlayer(
 ) {
     const nextPos = { x, y };
 
-    if (!positionIsAllowed(map, players, player, user, player.getPosition())) {
+    const allowed = positionIsAllowed(map, players, player, user, nextPos);
+    const movingtoofast = player.isMovingTooFast(nextPos);
+    if (!allowed) {
         const closestValidPos = getClosestValidPosition(
             map,
             players,
@@ -140,10 +150,7 @@ export function movePlayer(
             player.getPosition()
         );
         player.setPosition(closestValidPos.x, closestValidPos.y);
-    } else if (
-        positionIsAllowed(map, players, player, user, nextPos) &&
-        !player.isMovingTooFast(nextPos)
-    ) {
+    } else if (allowed && !movingtoofast) {
         player.setPosition(x, y);
 
         socket.to(roomId).emit('player_move', {
@@ -173,13 +180,12 @@ export function movePlayer(
 
     const finalPosition = player.getPosition();
 
-    // Always tell the mover the authoritative position, so the client
-    // snaps back when the server rejected the move (blocked or not).
-    socket.emit('player_move', {
-        socketId: socket.id,
-        x: finalPosition.x,
-        y: finalPosition.y
-    });
+    if (!allowed || movingtoofast)
+        socket.emit('player_move', {
+            socketId: socket.id,
+            x: finalPosition.x,
+            y: finalPosition.y
+        });
 }
 
 function getClosestValidPosition(

@@ -46,7 +46,6 @@ export class Player {
     private readonly mapHeight: number;
     weapon?: Weapon;
     private hittimer = 0;
-    private Armor = false;
     private spectating = false;
 
     constructor(
@@ -196,12 +195,6 @@ export class Player {
         }
     }
 
-    hasarmor() {
-        return this.Armor;
-    }
-    setarmor(newarmor: boolean) {
-        this.Armor = newarmor;
-    }
     setSpectator() {
         this.spectating = true;
         this.sprite.stop();

@@ -9,17 +9,24 @@ import { connectSocket, disconnectSocket, getSocket } from '../socket';
 import type { GameCanvasProps } from './gameCanvasProps';
 import { useTranslation } from 'react-i18next';
 import type { WeaponType } from '../game/entities/weapons/weapon';
-import healingIcon from '../assets/castleboons/healing.png';
-import shieldIcon from '../assets/castleboons/shield.png';
-import boulderIcon from '../assets/boulder-r.png';
+import { imageUrl } from '../game/assets/assetUrls';
 import Endgame from './Endgame';
+
+const healingIcon = imageUrl('castleboons/healing.png');
+const shieldIcon = imageUrl('castleboons/shield.png');
+const attackIcon = imageUrl('weapons/sword/sword-spacebar.png');
+const boulderIcon = imageUrl('boulder-r.png');
 
 const CASTLE_HEAL_RADIUS = 10;
 
 export default function GameCanvas({ joinedData }: GameCanvasProps) {
     const { t } = useTranslation();
+    const [isFullscreen, setIsFullscreen] = useState(false);
+
+    const fullscreenContainer = useRef<HTMLDivElement>(null);
     const gameContainer = useRef<HTMLDivElement>(null);
     const gameRef = useRef<Game | null>(null);
+
     const [castlelvl, setcastlelvl] = useState(
         joinedData.player.inventory.castleLevel
     );
@@ -50,8 +57,8 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
 
     const [paused, setPaused] = useState(false);
 
-    const [winner, setWinner] = useState('');
-
+    const [winner, setWinner] = useState<string | null | undefined>(undefined);
+    const [canattack, setCanAttack] = useState(false);
     const canSpectate = spectating && castlelvl === 0;
 
     const resumeGame = useCallback(() => {
@@ -63,6 +70,35 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
         setPaused(true);
         gameRef.current?.pause();
     }
+
+    const toggleFullscreen = async () => {
+        try {
+            if (!document.fullscreenElement) {
+                await fullscreenContainer.current?.requestFullscreen();
+            } else {
+                await document.exitFullscreen();
+            }
+        } catch (error) {
+            console.error('Fullscreen error:', error);
+        }
+    };
+
+    useEffect(() => {
+        const handleFullscreenChange = () => {
+            setIsFullscreen(
+                document.fullscreenElement === fullscreenContainer.current
+            );
+        };
+
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+        return () => {
+            document.removeEventListener(
+                'fullscreenchange',
+                handleFullscreenChange
+            );
+        };
+    }, []);
 
     function upgradeCastle() {
         if (
@@ -101,7 +137,8 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
     }
 
     useEffect(() => {
-        if (!joinedData || !gameContainer.current || winner) return;
+        if (!joinedData || !gameContainer.current || winner !== undefined)
+            return;
 
         console.log('Starting game with:', joinedData);
 
@@ -150,9 +187,8 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             if (socketId === joinedData.player.socketId) {
                 setHp(hp);
                 if (reason === 'damage') game.playerhitanimation();
-            } else {
-                if (reason === 'damage')
-                    game.remoteplayerhitanimation(socketId);
+            } else if (reason === 'damage') {
+                game.remoteplayerhitanimation(socketId);
             }
         }
 
@@ -194,7 +230,7 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
                 return;
             }
 
-            game.removeRemotePlayer(data.player);
+            game.killRemotePlayer(data.player);
         }
 
         function handlePlayerRespawned(data: {
@@ -217,8 +253,16 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             );
         }
 
-        function handleResourceCollected({ x, y }: { x: number; y: number }) {
-            game.removeResourceTile(x, y);
+        function handleResourceCollected({
+            x,
+            y,
+            type
+        }: {
+            x: number;
+            y: number;
+            type: 'wood' | 'iron';
+        }) {
+            game.collectResource(x, y, type);
         }
 
         function handleInventoryUpdated({
@@ -267,7 +311,21 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             game.updateRemoteCastle(socketId, level);
             if (socketId === joinedData.player.socketId) {
                 setcastlelvl(level);
+                return;
             }
+            setOpponents((current) =>
+                current.map((opponent) =>
+                    opponent.socketId === socketId
+                        ? {
+                              ...opponent,
+                              inventory: {
+                                  ...opponent.inventory,
+                                  castleLevel: level
+                              }
+                          }
+                        : opponent
+                )
+            );
         }
 
         function handleCatapultSpawn({
@@ -342,26 +400,41 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             if (data.playerSlot === joinedData.player.slot) {
                 setCastleHp(data.health);
                 setcastlelvl(data.level);
+                return;
             }
+            setOpponents((current) =>
+                current.map((opponent) =>
+                    opponent.slot === data.playerSlot
+                        ? {
+                              ...opponent,
+                              castleHp: data.health,
+                              inventory: {
+                                  ...opponent.inventory,
+                                  castleLevel: data.level
+                              }
+                          }
+                        : opponent
+                )
+            );
         }
 
         const handlearmor = (data: { armor: boolean }) => {
-            game.setarmor(data.armor);
             setArmorActive(data.armor);
         };
 
-        const handleGameEnd = (data: { winnerid: string }) => {
-            if (data && data.winnerid) setWinner(data.winnerid);
-        };
+        const handleGameEnd = (data: { winnerid?: string }) => {
+            setWinner(data.winnerid ?? null);
 
-        const replyToPoll = (ack: () => void) => {
-            ack();
+            socket.emit('leave_room');
         };
 
         const handleboulderready = (data: { ready: boolean }) => {
             if (data && data.ready !== undefined) {
                 setboulderready(data.ready);
             }
+        };
+        const handleCanAttack = ({ ready }: { ready: boolean }) => {
+            setCanAttack(ready);
         };
 
         socket.on('player_joined', handlePlayerJoined);
@@ -372,6 +445,7 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
         socket.on('join_error', handleJoinError);
         socket.on('player_hp', handlePlayerHP);
         socket.on('player_attacked', handlePlayerAttacked);
+        socket.on('can_attack', handleCanAttack);
         socket.on('resource_spawned', handleResourceSpawned);
         socket.on('castlelvlupdate', handleCastleLvlupdate);
         socket.on('player_died', handlePlayerDied);
@@ -388,7 +462,6 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
         socket.on('catapult_broken', handlecatapultbroken);
         socket.on('boulderready', handleboulderready);
         socket.on('game_end', handleGameEnd);
-        socket.on('poll', replyToPoll);
 
         const intervalId = window.setInterval(() => {
             const snapshot = game.getInventorySnapshot();
@@ -409,6 +482,7 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             socket.off('player_left', handlePlayerLeft);
             socket.off('player_hp', handlePlayerHP);
             socket.off('player_attacked', handlePlayerAttacked);
+            socket.off('can_attack', handleCanAttack);
             socket.off('player_died', handlePlayerDied);
             socket.off('player_respawned', handlePlayerRespawned);
             socket.off('resource_collected', handleResourceCollected);
@@ -427,7 +501,6 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             socket.off('catapult_damaged', handleCatapultDamaged);
             socket.off('catapult_broken', handlecatapultbroken);
             socket.off('game_end', handleGameEnd);
-            socket.off('poll', replyToPoll);
             socket.off('boulderready', handleboulderready);
             window.clearInterval(intervalId);
 
@@ -461,12 +534,13 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
         window.location.href = '/game-menu';
     }
 
-    if (winner) {
+    if (winner !== undefined) {
         return <Endgame winner={joinedData.player.userId === winner} />;
     }
     return (
         <div
-            className="relative h-screen w-screen overflow-hidden"
+            ref={fullscreenContainer}
+            className="relative h-screen w-screen overflow-hidden bg-black [&:fullscreen]:h-screen [&:fullscreen]:w-screen"
             onContextMenuCapture={(event) => event.preventDefault()}
         >
             <div ref={gameContainer} className="h-full w-full" />
@@ -520,6 +594,13 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
                                     className="h-12 w-12 object-contain"
                                 />
                             )}
+                            {canattack && !spectating && (
+                                <img
+                                    src={attackIcon}
+                                    alt="Attack ready (Space)"
+                                    className="h-12 w-12 object-contain"
+                                />
+                            )}
                             {boulderReady && (
                                 <img
                                     src={boulderIcon}
@@ -541,8 +622,16 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
                 </div>
             </div>
 
-            {!spectating && (
-                <div className="absolute right-4 top-4 z-50">
+            <div className="absolute right-4 top-4 z-50 flex gap-2">
+                <button
+                    type="button"
+                    onClick={toggleFullscreen}
+                    className="rounded-xl border border-white/15 bg-[#0a1016]/75 px-4 py-2 text-sm font-bold text-white shadow-lg backdrop-blur-xl transition hover:bg-white/10"
+                >
+                    {isFullscreen ? t('exitFullScreen') : t('fullScreen')}
+                </button>
+
+                {!spectating && (
                     <button
                         type="button"
                         onClick={pauseGame}
@@ -551,8 +640,8 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
                     >
                         ☰ {t('menu')}
                     </button>
-                </div>
-            )}
+                )}
+            </div>
 
             <div className="pointer-events-none absolute inset-0 flex items-end justify-center px-4 pb-6">
                 <div className="pointer-events-auto">
