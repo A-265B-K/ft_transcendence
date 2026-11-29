@@ -39,7 +39,6 @@ export class GameScene {
     private wasmoving = false;
     private readonly audio: AudioManager;
     private readonly footstepProgress = new Map<string, number>();
-    // private isSpectating = false;
 
     private readonly boulders: {
         sprite: Sprite;
@@ -107,7 +106,8 @@ export class GameScene {
                 playerRight1: textures.playerRight1,
                 playerRight2: textures.playerRight2,
 
-                playerStand: textures.playerStand
+                playerStand: textures.playerStand,
+                playerGhost: textures.playerGhost
             },
             this.map.width,
             this.map.height,
@@ -361,7 +361,7 @@ export class GameScene {
             this.player.gridY - oldY
         );
 
-        if (movedDistance > 0.05) {
+        if (!this.player.isSpectating && movedDistance > 0.05) {
             if (this.player.container.visible) {
                 this.trackFootsteps(
                     this.joinedData.player.socketId,
@@ -378,7 +378,7 @@ export class GameScene {
                 moving: true
             });
             this.wasmoving = true;
-        } else if (this.wasmoving == true) {
+        } else if (!this.player.isSpectating && this.wasmoving == true) {
             this.footstepProgress.delete(this.joinedData.player.socketId);
             this.socket.emit('player_move', {
                 x: this.player.gridX,
@@ -655,7 +655,7 @@ export class GameScene {
     }
 
     setPlayerDead(): void {
-        this.player.container.visible = false;
+        this.player.setSpectator();
         void this.playSoundAt(Sound.playerDeath, {
             x: this.player.gridX,
             y: this.player.gridY
@@ -676,7 +676,7 @@ export class GameScene {
 
     respawnLocalPlayer(x: number, y: number): void {
         this.player.placeAt(x, y);
-        this.player.container.visible = true;
+        this.player.setAlive();
     }
 
     launchboulder(shot: CastleAttackStarted) {
