@@ -1,8 +1,11 @@
 import type { WeaponType } from './entities/weapons/weapon';
 import { Application, Ticker } from 'pixi.js';
 import { loadGameTextures } from './assets/loadGameTextures';
+import { loadSounds } from './assets/loadSounds';
 import { GameScene } from './scenes/GameScene';
 import { Input } from './systems/Input';
+import { AudioManager } from './systems/Audio';
+import { assetUrl } from './assets/assetUrls';
 import type { JoinedPayload, Vec2 } from '../types/game';
 import type { Socket } from 'socket.io-client';
 import type { HarvestableTile } from './world/tileResource';
@@ -11,6 +14,7 @@ import type { CastleAttackStarted } from '../types/game';
 export class Game {
     readonly app: Application;
     readonly input = new Input();
+    readonly audio = new AudioManager();
 
     private scene?: GameScene;
 
@@ -25,8 +29,8 @@ export class Game {
         }
         this.scene.update(
             this.input.state,
-            this.app.renderer.width,
-            this.app.renderer.height,
+            this.app.screen.width,
+            this.app.screen.height,
             deltaSeconds
         );
     };
@@ -41,7 +45,7 @@ export class Game {
         };
     }
 
-    equipWeapon(weapon: WeaponType) {
+    equipWeapon(weapon: WeaponType | null) {
         this.scene?.player.equipWeapon(weapon);
     }
     equipremoteweapon(socketId: string, weapon: WeaponType) {
@@ -61,6 +65,10 @@ export class Game {
 
     removeRemotePlayer(player: JoinedPayload['players'][number]) {
         this.scene?.removeRemotePlayer(player);
+    }
+
+    killRemotePlayer(player: JoinedPayload['players'][number]) {
+        this.scene?.killRemotePlayer(player);
     }
 
     updateRemotePlayer(
@@ -83,8 +91,8 @@ export class Game {
         this.scene?.correctLocalPlayer(x, y);
     }
 
-    removeResourceTile(x: number, y: number) {
-        this.scene?.removeResourceTile(x, y);
+    collectResource(x: number, y: number, type: HarvestableTile) {
+        this.scene?.collectResource(x, y, type);
     }
 
     syncInventory(wood: number, iron: number) {
@@ -132,24 +140,30 @@ export class Game {
         socket: Socket
     ) {
         await this.app.init({
-            resizeTo: window, // Automatically resize canvas with window
-            autoDensity: true, // Handle high-DPI displays
-            resolution: window.devicePixelRatio || 1 // Device pixel ratio for crisp rendering
+            resizeTo: container,
+            autoDensity: true,
+            resolution: window.devicePixelRatio || 1
         });
 
         container.appendChild(this.app.canvas);
 
         const textures = await loadGameTextures();
+        loadSounds(this.audio);
 
-        this.scene = new GameScene(textures, joinedData, socket);
+        this.scene = new GameScene(textures, joinedData, socket, this.audio);
 
         this.app.stage.addChild(this.scene.world);
         this.app.ticker.add(this.handleTick);
+
+        const backgroundMusic = assetUrl('sound/Glorious Morning.mp3');
+        if (backgroundMusic) this.audio.playBackgroundMusic(backgroundMusic);
     }
 
     destroy() {
         this.app.ticker.remove(this.handleTick);
         this.input.destroy();
+        this.audio.stopBackgroundMusic();
+        this.audio.destroy();
         this.scene?.clearBoulders();
         this.app.destroy();
     }
@@ -167,17 +181,23 @@ export class Game {
     }
 
     playerhitanimation() {
-        this.scene?.player.hitanimation();
+        this.scene?.hitLocalPlayer();
     }
     remoteplayerhitanimation(socketId: string) {
-        this.scene?.remotePlayers.get(socketId)?.hitanimation();
+        this.scene?.hitRemotePlayer(socketId);
     }
     pause() {
         this.app.ticker.stop();
+        this.audio.pause();
     }
 
     resume() {
         this.app.ticker.start();
+        void this.audio
+            .resume()
+            .catch((error: unknown) =>
+                console.error('Failed to resume game audio:', error)
+            );
     }
 
     setPlayerDead(): void {
@@ -185,12 +205,6 @@ export class Game {
     }
     respawnLocalPlayer(x: number, y: number): void {
         this.scene?.respawnLocalPlayer(x, y);
-    }
-    armoractive() {
-        return this.scene?.player.hasarmor();
-    }
-    setarmor(newarmor: boolean) {
-        this.scene?.player.setarmor(newarmor);
     }
     launchboulder(shot: CastleAttackStarted) {
         this.scene?.launchboulder(shot);
