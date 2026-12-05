@@ -54,7 +54,6 @@ During most of the project we had biweekly meetings. Partly online and partly in
         "qrcode": "^1.5.4",
         "socket.io": "^4.8.3",
         "typescript": "^5.9.3"
-### Database
 
 ## Database Schema
 
@@ -62,9 +61,41 @@ During most of the project we had biweekly meetings. Partly online and partly in
 
 ## Modules
 
-| Module                                                                | Points |  Justification             |  Implemented By  |
-|-----------------------------------------------------------------------|--------|----------------------------|----------|
-| Use a framework for both the frontend and backend.                    | 2      | React for the frontend, Fastify for the backend | everyone |
-| Implement real-time features using WebSockets or similar technology   | 2      |   | b |
+| Module                                 | Level | Points |
+| -------------------------------------- | ----- | -----: |
+| Frontend and backend frameworks        | Major |      2 |
+| Real-time features                     | Major |      2 |
+| Complete web-based game                | Major |      2 |
+| Remote players                         | Major |      2 |
+| Multiplayer for more than two players  | Major |      2 |
+| Hardened WAF and HashiCorp Vault       | Major |      2 |
+| Monitoring with Prometheus and Grafana | Major |      2 |
+| Two-factor authentication              | Minor |      1 |
+| Spectator mode                         | Minor |      1 |
+| Multiple languages                     | Minor |      1 |
+
+**Total claimed: 17 points** (7 Major × 2 + 3 Minor × 1).
+
+### Module justifications
+
+- **Frontend and backend frameworks.** React manages account screens and lobbies. Fastify handles HTTP routes for accounts, sessions, and game status.
+
+- **Real-time features.** Socket.IO sends events to the clients in a room so players see lobby changes and gameplay updates without refreshing.
+
+- **Complete web-based game.** Players gather resources, craft equipment, defend castles, and attack opponents in a live browser match. The server determines the winner and records the result.
+
+- **Remote players.** Players on separate computers can play in the same room. The team can demonstrate remote play and reconnection during a match.
+
+- **Multiplayer for more than two players.** A room supports up to four players. Each has a spawn position and castle, and the server applies the same movement and combat rules to all participants.
+
+- **Hardened WAF and HashiCorp Vault.** NGINX uses ModSecurity and the OWASP Core Rule Set to filter incoming requests. Vault stores credentials and grants services scoped access to the secrets they need.
+
+- **Monitoring with Prometheus and Grafana.** Prometheus collects metrics from Telegraf and exporters. Grafana dashboards and alerts help the team track active rooms, completed games, and service health.
+
+- **Two-factor authentication.** Players can enroll an authenticator app by scanning a QR code. Subsequent logins require a time-based code in addition to the password.
+
+- **Spectator mode.** Eliminated players can continue watching the ongoing match and see live updates while the remaining players compete.
+
+- **Multiple languages.** Players can switch between English, Dutch, Russian, and Ukrainian. i18next supplies the translations, and the browser remembers the selected language across visits.
 
 ## Individual Contributions
