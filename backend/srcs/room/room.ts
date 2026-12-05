@@ -302,7 +302,7 @@ export class Room {
         const player = this.getPlayerByUserId(userId);
         if (player?.getSocketId() === socket.id) {
             this.removePlayer(socket, player);
-            for (const catapult of player?.getcatapults()) {
+            for (const catapult of player.getcatapults()) {
                 catapult.takedamage(CATAPULT_MAX_HP);
             }
         }
