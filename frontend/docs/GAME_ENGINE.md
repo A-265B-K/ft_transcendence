@@ -23,10 +23,10 @@ renders visible map tiles, updates catapults, and advances boulders.
 
 ## World and projection
 
-The logical map is calculated based on the amount of players. `isoX` and `isoY` project grid coordinates
-using 64x32 tiles. `GameMap` uses a fixed pool of 3,500 sprites and hides
-sprites outside the current camera view. Server `resourceSpawns` become wood or
-iron map cells; other cells are grass.
+The logical map is calculated based on the amount of players. `isoX` and `isoY`
+project grid coordinates using 64x32 tiles. `GameMap` uses a fixed pool of 3,500
+sprites and hides sprites outside the current camera view. Server
+`resourceSpawns` become wood or iron map cells; other cells are grass.
 
 ## Entities
 

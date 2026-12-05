@@ -210,8 +210,8 @@ that screen returns to `/`.
 
 ## 6. Game Architecture
 
-The game uses a logical map (`MAP_SIZE`), 64x32 isometric tiles, and
-client-side projection:
+The game uses a logical map (`MAP_SIZE`), 64x32 isometric tiles, and client-side
+projection:
 
 ```ts
 export function isoX(x: number, y: number) {
@@ -304,7 +304,7 @@ client defaults apply. `GameCanvas` answers `poll` acknowledgements.
 | `player_attacked`               | `{ socketId, direction }`                               |
 | `player_weapon_equipped`        | `{ socketId, weapon }`                                  |
 | `resource_collected`            | `{ x, y, playerId, inventory: { wood, iron } }`         |
-| `resource_spawned`              | `{ x, y, type: 'wood' \| 'iron' }`                         |
+| `resource_spawned`              | `{ x, y, type: 'wood' \| 'iron' }`                      |
 | `castle_update`                 | `{ socketId, level }`                                   |
 | `castle_attack_started`         | `{ socketId, start, target, durationMs }`               |
 | `castle_damaged`                | `{ playerSlot, health, level }`                         |
