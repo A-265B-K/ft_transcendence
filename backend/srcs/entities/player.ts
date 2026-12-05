@@ -8,7 +8,8 @@ import {
     PLAYER_MAX_SPEED,
     MOVE_MAX_ELAPSED_SECONDS,
     CASTLE_HEAL_RADIUS,
-    CATAPULT_COST
+    CATAPULT_COST,
+    CATAPULT_MAX_HP
 } from '../constants.js';
 import type { Cost } from '../room/room.js';
 import type { Socket, SocketUser, Spawn, Vec2 } from '../types.js';
@@ -310,6 +311,8 @@ export class Player {
             this.namespace.to(this.roomId).emit('player_died', {
                 player: this
             });
+            for (const catapult of this.catapults)
+                catapult.takedamage(CATAPULT_MAX_HP);
         }
     }
 
