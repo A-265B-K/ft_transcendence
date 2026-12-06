@@ -74,9 +74,9 @@ Expected: running services, valid NGINX configuration, and HTTP **200** with
 docker exec vault vault status
 ```
 
-For a running application, expect `Initialized: true` and `Sealed: false`.
-The Compose health check accepts sealed and uninitialized states so bootstrap
-can detect that the listener is available. If Vault is sealed, the normal
+For a running application, expect `Initialized: true` and `Sealed: false`. The
+Compose health check accepts sealed and uninitialized states so bootstrap can
+detect that the listener is available. If Vault is sealed, the normal
 `make prod` startup uses the saved unseal shares before starting dependent
 services. Keep the unseal shares and root token out of the demo.
 
@@ -211,8 +211,8 @@ docker compose -f docker-compose.yaml logs backend \
   | grep 'rate_limited'
 ```
 
-Five incorrect 2FA codes lock the temporary challenge. The fifth failure
-returns **401**, logs `auth.2fa.temporary_auth_locked`, and clears the browser's
+Five incorrect 2FA codes lock the temporary challenge. The fifth failure returns
+**401**, logs `auth.2fa.temporary_auth_locked`, and clears the browser's
 temporary auth cookie. A subsequent browser request can use the IP fallback
 rate-limit key because the cookie is gone. Use sign-in to demonstrate **429**
 and the database lock timestamp to show the account cooldown.
