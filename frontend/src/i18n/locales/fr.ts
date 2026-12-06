@@ -1,7 +1,7 @@
-export const en = {
+export const fr = {
     translation: {
         menu: 'Menu',
-        youDied: 'Tu es mort',
+        youDied: 'Tu as été éliminé',
         spectating: 'Tu es maintenant en mode spectateur',
         leaveGame: 'Quitter le jeu',
         youWon: 'Victoire ! 🏆',
@@ -21,14 +21,14 @@ export const en = {
 
         connectionLost: 'Connexion perdue',
         disconnectedSeverDown:
-            'Tu as été déconnecté car le serveur est peut-être hors service ou ta latence de connexion est devenue trop élevée.\nTentative de reconnexion...',
+            'La connexion a été interrompue. Le serveur est peut-être indisponible ou ta connexion est trop lente.\nTentative de reconnexion...',
 
         //forgot password
         forgotPassword: 'Mot de passe oublié',
         sendPasswordLink:
             'Saisis ton adresse e-mail et nous t’enverrons un lien pour réinitialiser ton mot de passe.',
         backToLogin: 'Retour à la connexion',
-        forgotPasswordEmailRequired: 'Veuillez saisir votre adresse e-mail.',
+        forgotPasswordEmailRequired: 'Saisis ton adresse e-mail.',
         passwordResetRequestFailed:
             'Impossible de demander la réinitialisation du mot de passe.',
         passwordResetEmailSent:
@@ -44,7 +44,7 @@ export const en = {
         copied: 'Copié !',
         copyCode: 'Copier le code',
         players: 'joueurs',
-        waitingForFriends: 'En attente de tes amis...',
+        waitingForFriends: 'En attente de l’arrivée de tes amis...',
         startGame: 'Démarrer la partie',
         backToLobby: 'Retour au salon',
         welcome: 'Bienvenue',
@@ -69,7 +69,7 @@ export const en = {
 
         //menu button
         gameMenu: 'Menu du jeu',
-        gamePaused: 'Ton jeu est en pause',
+        gamePaused: 'Partie en pause',
         invitationCode: 'Code d’invitation',
         resumeGame: 'Reprendre la partie',
         pressEscToResume: 'Appuie sur Échap pour reprendre',
@@ -82,7 +82,7 @@ export const en = {
         forgotYourPassword: 'Mot de passe oublié ?',
         signInButton: 'Se connecter',
         backToMenu: 'Retour au menu',
-        fillAllFields: 'Veuillez remplir tous les champs.',
+        fillAllFields: 'Remplis tous les champs.',
         signingIn: 'Connexion en cours...',
         loginFailed: 'Échec de la connexion',
         loginSuccessful: 'Connexion réussie',
@@ -118,9 +118,9 @@ export const en = {
         createAccountToPlay: 'Crée ton compte pour commencer à jouer.',
         username: 'Nom d’utilisateur',
         confirmPassword: 'Confirmer le mot de passe',
-        iAgreeTo: 'J’accepte les',
-        privacyPolicy: 'Politique de confidentialité',
-        termsOfService: 'Conditions d’utilisation',
+        iAgreeTo: 'J’accepte',
+        privacyPolicy: 'la politique de confidentialité',
+        termsOfService: 'les conditions d’utilisation',
 
         settings: 'Paramètres',
         twoFactorAuthentication: 'Authentification à deux facteurs',
@@ -164,6 +164,7 @@ export const en = {
         maxLevel: 'Niveau maximum',
         upgradeCastle: 'Améliorer le château',
         chooseTarget: 'Choisir une cible',
+        castleStats: 'Château niveau {{level}} · {{hp}} PV',
 
         dagger: 'Dague',
         sword: 'Épée',
@@ -173,11 +174,13 @@ export const en = {
         chooseWeaponToCraft: 'Choisis une arme à fabriquer.',
         closeForge: 'Fermer la forge',
         openForge: 'Ouvrir la forge',
+        fullScreen: '⛶ Plein écran',
+        exitFullScreen: '⛶ Quitter le plein écran',
 
         controls: 'Commandes',
         move: 'Se déplacer',
         castleAttack: 'Attaquer le château',
         weaponAttack: 'Attaquer avec une arme',
-        waitingToRespawn: 'En attente de réapparition...'
+        waitingToRespawn: 'En attente de ta réapparition...'
     }
 };

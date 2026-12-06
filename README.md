@@ -77,13 +77,17 @@ Extensive use was made of the TypeScript documentation, StackOverflow, documenta
 - [PostgreSQL documentation](https://www.postgresql.org/docs/)
 - [Docker documentation](https://docs.docker.com/)
 - [HashiCorp Vault documentation](https://developer.hashicorp.com/vault/docs)
+- [HashiCorp Vault explained](https://youtu.be/klyAhaklGNU?si=vyRZcIhL9UwvGhwg)
 - [OWASP ModSecurity Core Rule Set](https://coreruleset.org/docs/)
 - [Prometheus documentation](https://prometheus.io/docs/)
 - [Grafana documentation](https://grafana.com/docs/grafana/latest/)
 - [i18next documentation](https://www.i18next.com/)
 - [Other articles or tutorials the team used]
 
-AI was used for occasional debugging, explaining and in the assistance of creating unit tests. No code was blindly copied. [Any more specific parts of the project where AI was used, per team member]
+AI was used for occasional debugging, explaining and in the assistance of creating unit tests. No code was blindly copied.
+vsoulas: I used AI to generate a security roadmap, which I used to guide my implementation and set milestones, including the migration of application secrets to HashiCorp Vault. I also used AI for code review and help with Bash syntax and sed regular expressions.
+
+[Any more specific parts of the project where AI was used, per team member]
 
 ## Team Information
 
@@ -92,7 +96,7 @@ AI was used for occasional debugging, explaining and in the assistance of creati
 | alkuijte | [Role(s), e.g. PO, PM, Tech Lead, Developer] | [Brief description of responsibilities] |
 | eklymova | [Role(s)] | [Brief description of responsibilities] |
 | dbank | [Role(s)] | [Brief description of responsibilities] |
-| vsoulas | [Role(s)] | [Brief description of responsibilities] |
+| vsoulas | [Developer] | [Focused on application security, including HashiCorp Vault integration, secure bootstrap scripts, and WAF configuration] |
 
 ## Project Management
 During most of the project we had biweekly meetings. Partly online and partly in person. For communication in between meetings we either used a shared Slack channel, private Slack messages or GitHub issues. When an issue was raised on GitHub someone would be assigned to it. Once done a Pull Request was made. A minimum of one review done on the code. If no changes were requested it would get merged into the main branch. Task distribution mostly went according to desire. All of us had particular interests and none overlapped too much. Later on as parts of the project were finished or if features required tight integration these lines blurred a bit (eg, a feature requiring both code in the frontend & backend) but ultimately we didn't stray too far from what we originally set out to do.
@@ -126,7 +130,7 @@ Tools used:
 - **pg** for talking to PostgreSQL
 
 ### Database
-PostgreSQL stores user accounts, sessions and completed games. [Why PostgreSQL was chosen]
+PostgreSQL stores user accounts, sessions, and completed games. We chose it because it is open source and supports the data integrity and access controls the application needs. Its constraints enforce unique accounts and link sessions to users, while transactions keep multi-step operations such as 2FA sign-in consistent. Separate database roles limit what the backend, backup service, and monitoring can access.
 
 ### Infrastructure
 - **Docker & Docker Compose** to run every service in its own container
@@ -327,15 +331,20 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 - The WAF with ModSecurity
 - Separate Docker networks for better isolation
 - French translation and the ghost sprite for spectators
-- Documentation for security, scripts and Vault
-- Challenges: [A challenge that was overcome and how]
+- Documentation for security, scripts, WAF and Vault
+- Challenges: Coordinating startup across Vault, PostgreSQL, and the services that depend on them. On the first run, make init uses docker-compose-bootstrap.yaml to pass a generated admin password to PostgreSQL, then stores that password in Vault. On later bootstrap runs, the scripts unseal Vault if needed and retrieve the existing credentials before continuing.
 
 ## Credits
 - flima was part of the team earlier in the project, but is no longer on it. His work covered map generation, server-authoritative movement, collisions, resources and the inventory.
 - [Credits for the textures, sounds and music]
 
 ## Known limitations
-- [Any known limitations]
+
+### Security
+
+- Password resets leave existing sessions active until they expire or are revoked by logout.
+- TOTP secrets are stored in plaintext in PostgreSQL. Access to the database or its backups can expose them.
+- The local Vault setup stores the root token and all five unseal keys together in `.vault_secrets`. Service tokens are renewed or replaced manually.
 
 ## License
 [License, if any]

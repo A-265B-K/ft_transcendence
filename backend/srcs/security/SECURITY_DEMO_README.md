@@ -1,8 +1,23 @@
 # ft_transcendence — Security Architecture & Demo Guide
 
-A quick reference for presenting the project's security framework, reproducing
-WAF tests, and locating logs. Run commands from the repository root
-(`~/Codam/ft_transcendence_main_backup`) with the Docker Compose stack running.
+A quick reference for presenting the project's security controls and finding
+evidence in the logs. Run commands from the repository root. For a fresh
+installation, run `make init` first. Use `make prod` to start the stack with
+ModSecurity and CRS.
+
+## Quick evaluation walkthrough
+
+1. Follow the gateway and backend logs in a separate terminal with
+   `docker compose -f docker-compose.yaml logs --tail=100 -f nginx_prod backend`.
+2. Run `curl -ki https://localhost:8443/api/ping`. Expect HTTP 200 and
+   `{"ok":true}`.
+3. Run the [plain-text POST check](#d-unsupported-api-content-type--blocked).
+   Expect HTTP 403. Look for rule `920420` for the content-type match and
+   `949110` for the inbound blocking decision.
+4. Open the game through the HTTPS gateway and create or join a room. Explain
+   how the scoped Socket.IO polling exception allows legitimate polling traffic.
+
+Use the authentication, database, and monitoring checks for follow-up questions.
 
 ## 1. Framework and architecture
 
@@ -52,6 +67,18 @@ curl -ki 'https://localhost:8443/api/ping'
 Expected: running services, valid NGINX configuration, and HTTP **200** with
 `{"ok":true}`. `curl -k` accepts the local development certificate; do not use
 `-k` as a production TLS validation strategy.
+
+### Vault startup check
+
+```bash
+docker exec vault vault status
+```
+
+For a running application, expect `Initialized: true` and `Sealed: false`.
+The Compose health check accepts sealed and uninitialized states so bootstrap
+can detect that the listener is available. If Vault is sealed, the normal
+`make prod` startup uses the saved unseal shares before starting dependent
+services. Keep the unseal shares and root token out of the demo.
 
 ## 3. Live WAF demonstrations
 
@@ -184,11 +211,11 @@ docker compose -f docker-compose.yaml logs backend \
   | grep 'rate_limited'
 ```
 
-**Important:** Five incorrect 2FA codes trigger the **temporary-token lockout**,
-not necessarily the request limiter. The **sixth** request within one minute is
-the one expected to hit the verify endpoint's limit and return **429**. An
-account login cooldown currently has database state but no confirmed dedicated
-`auth.login.account_locked` event.
+Five incorrect 2FA codes lock the temporary challenge. The fifth failure
+returns **401**, logs `auth.2fa.temporary_auth_locked`, and clears the browser's
+temporary auth cookie. A subsequent browser request can use the IP fallback
+rate-limit key because the cookie is gone. Use sign-in to demonstrate **429**
+and the database lock timestamp to show the account cooldown.
 
 ## 5. Authentication demo (use a test account)
 
@@ -197,7 +224,6 @@ account login cooldown currently has database state but no confirmed dedicated
 | Login rate limit  | More than 5 sign-in requests in 1 minute for one account             | HTTP **429**, `auth.login.rate_limited` in backend logs                                    |
 | Account cooldown  | 5 incorrect passwords, then correct password after rate-limit window | Login still rejected for 5 minutes; database lock timestamp                                |
 | 2FA token lockout | Sign in to a 2FA-enabled test account; enter 5 incorrect codes       | Five HTTP **401** responses; fifth prompts sign-in again; `auth.2fa.temporary_auth_locked` |
-| 2FA rate limit    | More than 5 verify requests in 1 minute for one temporary login      | HTTP **429**, `auth.2fa.rate_limited`                                                      |
 
 **Do not confuse 401 with 429:** **401** means authentication was rejected;
 **429** means the request rate limit was exceeded. Avoid real users' accounts
@@ -275,18 +301,10 @@ Expected: a successful JSON response containing a sample value of **`1`**
 
 - The account cooldown has been tested sequentially, **not** hardened against
   concurrent login races.
-- Password-reset rate limiting is not yet implemented.
 - CSRF, Socket.IO event-level authorization, comprehensive input validation,
   security headers, and container least-privilege hardening still require
   review.
-- The existing WAF integration report predates the later 2FA fixes; its deferred
-  2FA status is historical, not the current authentication-test status.
 - Re-run these commands after changes. Exact CRS rule IDs and behavior may
   change with rule updates.
 - Avoid `make fclean` for a demonstration: it can delete named database/Vault
   volumes.
-
-**Demo sequence:** Show normal `200` → SQLi `403` + WAF rule ID → XSS `403` +
-WAF rule ID → unsupported Socket.IO content type `403` → backend `429` security
-event → 2FA temporary-token lockout event → database counter → Prometheus
-`nginx_up`.

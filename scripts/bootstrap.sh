@@ -262,16 +262,16 @@ fi
 POSTGRES_READY=false
 
 for _ in {1..30}; do
-if docker compose \
-"${POSTGRES_COMPOSE[@]}" \
-exec -T postgres \
-pg_isready \
--U "$POSTGRES_USER" \
--d "$POSTGRES_DB" \
->/dev/null 2>&1
-then
-POSTGRES_READY=true
-break
+	if docker compose \
+		"${POSTGRES_COMPOSE[@]}" \
+		exec -T postgres \
+		pg_isready \
+			-U "$POSTGRES_USER" \
+			-d "$POSTGRES_DB" \
+			>/dev/null 2>&1
+	then
+		POSTGRES_READY=true
+	break
 fi
 
 sleep 1

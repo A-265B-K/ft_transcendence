@@ -1,177 +1,68 @@
-# Backend Security
+# Backend security
 
-This module contains the authentication, session, and 2FA logic for the
-ft_transcendence backend.
+Fastify handles account authentication and Socket.IO authenticates game
+connections. The backend uses parameterized PostgreSQL queries in its
+[user](repository/userRepository.ts) and [session](repository/sessionRepository.ts)
+repositories.
 
-## Scope
+## Account and session flows
 
-The security code currently covers:
+| Flow | Controls |
+| --- | --- |
+| Registration and email verification | Registration checks password length and complexity and hashes passwords with bcrypt (cost 12). The emailed verification token is stored as a SHA-256 hash and expires after 24 hours. Successful verification clears the token and creates a session. |
+| Sign-in | Sign-in checks the bcrypt hash and requires a verified email address. Five failed password checks lock the account for five minutes. |
+| Two-factor authentication | Setting up or disabling TOTP requires a valid session and the account password. Setup becomes active after a valid authenticator code. Login with 2FA issues a five-minute challenge that locks after five invalid codes. A valid code consumes the challenge and creates a session in one transaction. |
+| Password reset | The emailed reset token is stored as a SHA-256 hash and expires after five minutes. A successful reset updates the bcrypt hash and clears the token. |
+| Sessions and sockets | PostgreSQL stores SHA-256 hashes of random session and 2FA challenge tokens. Sessions expire after one day. Cookies use `HttpOnly`, `Secure`, and `SameSite=Strict`. Logout deletes the current session and clears its cookie. Socket.IO checks the session at connection time. |
 
-- user registration and login
-- password hashing with bcrypt
-- session creation and validation
-- secure cookie handling
-- TOTP-based two-factor authentication
-- email verification flow
-- Vault-backed credential retrieval for database and email providers
+Fastify applies per-route rate limits. Registration allows 3 requests per 10
+minutes and sign-in allows 5 per minute, keyed by normalized email. TOTP setup
+and disable each allow 5 per 15 minutes, setup confirmation allows 5 per 5
+minutes, and login verification allows 5 per minute. Those limits use the
+session or challenge cookie. A missing identity falls back to the request IP.
+Authentication and rate-limit events are recorded in the backend logs.
+[Route handlers](../server/)
 
-The code is organized under:
+## Deployment and current limits
 
-- `auth/` — registration and login logic
-- `session/` — session lookup and authenticated-user checks
-- `2FA/` — TOTP setup / verification flow
-- `repository/` — database access for users and sessions
-- `vault/` — Vault client used to fetch secrets at runtime
-- `sec/` — security notes and roadmap
+The [Vault client](vault/client.ts) uses a mounted token to read the application
+database and Gmail SMTP credentials. In Compose, use the HTTPS gateway on port
+8443 so the browser sends secure cookies. Set `HOSTNAME` in `.env` to the host
+users can reach in verification and reset links. [Vault setup](../../../vault/README.md)
 
-## Main security flows
+TOTP secrets are stored as plaintext in PostgreSQL. Password reset leaves existing sessions active.
+Password reset currently uses separate queries for token lookup, password update, and token deletion.
+Email verification also checks and consumes the token in separate operations.
 
-### 1. Registration flow
+## Where the flows live
 
-The registration flow starts from the backend route `/api/auth/register` and
-goes through `registerUser()`.
+| Entry point | Implementation |
+| --- | --- |
+| `POST /api/auth/register`, `POST /api/auth/signin` | [Account routes](../server/auth.ts), [registration](auth/registration.ts), and [sign-in](auth/signin.ts) |
+| `GET /verify-email` | [Email verification](../server/emailVerification.ts) |
+| `POST /api/auth/password-reset/request`, `POST /api/auth/password-reset` | [Reset routes](../server/passwordReset.ts) and [SMTP delivery](auth/passwordReset.ts) |
+| `GET /api/auth/me`, `POST /api/auth/logout` | [Account routes](../server/auth.ts) and [session lookup](session/session.ts) |
+| `/api/auth/2fa/status`, `/setup`, `/confirm`, `/disable`, and `/verify` under the same 2FA prefix | [2FA routes](../server/twoFactor.ts) and [TOTP helpers](2FA/twoFA.ts) |
+| Socket.IO handshake | [Socket authentication](../server/sockets.ts) |
 
-What happens:
+## Manual verification
 
-1. The server receives a username, email, and password.
-2. The password is hashed with bcrypt.
-3. A verification token is generated and hashed before being stored.
-4. The user is inserted into the database via `insertUser()`.
-5. A verification email is sent to the user with a link containing the raw
-   token.
+Use a test account and a mailbox you control. Start the stack through
+[bootstrap](../../../scripts/README.md) and open the application over HTTPS.
 
-This ensures that the application never stores the password in plain text and
-that the verification token is not stored directly in the database.
+1. Register and check that password sign-in requires email verification.
+   Follow the email link and confirm that the browser reaches the game menu
+   with an authenticated session. Reopening the link should return an error.
+2. Sign out and confirm that `/api/auth/me` and a new Socket.IO connection
+   require authentication.
+3. Sign back in, open the account's 2FA settings, re-enter the password, and
+   confirm setup with an authenticator code. Sign out and check that the next
+   login requires both the password and a valid code. Use the same settings to
+   verify that disabling 2FA requires the password.
+4. Request a password reset and complete it from the emailed link. Confirm
+   that the old password and the used link are rejected. The current backend
+   leaves sessions opened before the reset active.
 
-Relevant code:
-
-- `backend/srcs/security/auth/registration.ts`
-- `backend/srcs/security/repository/userRepository.ts`
-- `backend/srcs/security/vault/client.ts`
-
-### 2. Sign-in flow
-
-The sign-in flow is implemented in `SignInUser()`.
-
-What happens:
-
-1. The user submits an email and password.
-2. The server fetches the user record by email.
-3. The password is checked with `bcrypt.compare()`.
-4. If the password is valid and 2FA is enabled, the backend issues a short-lived
-   `temporary_auth` cookie and requires the user to confirm a TOTP code.
-5. If 2FA is not enabled, the backend creates a session and stores a hashed
-   session identifier in the database.
-6. The client receives a secure `session_id` cookie.
-
-This makes the browser session state explicit and allows the server to check
-whether the user is currently authenticated.
-
-### 3. Session validation
-
-Once a user is logged in, the backend validates the cookie on protected requests
-such as `/api/auth/me` and Socket.IO authentication.
-
-The flow is:
-
-1. Read `session_id` from the browser cookie.
-2. Hash it with SHA-256.
-3. Query the database for a valid session matching the hashed value.
-4. Return the user context if the session is active.
-
-This is an important security pattern because it avoids storing raw session
-identifiers in plain form and allows the backend to reject invalid or expired
-sessions.
-
-### 4. Logout flow
-
-The `/api/auth/logout` endpoint does two things:
-
-- removes the current session record from the database
-- clears the browser cookie
-
-This ensures that the session cannot continue to be valid after logout.
-
-### 5. 2FA flow
-
-The TOTP system is implemented in `backend/srcs/security/2FA/twoFA.ts`.
-
-The flow works like this:
-
-1. The backend generates a TOTP secret.
-2. The secret is stored in the user record.
-3. A QR code is generated using the otplib library.
-4. The user scans it in an authenticator app.
-5. The user submits a code during login or setup confirmation.
-6. The server verifies it with `otplib.verify()`.
-
-The project currently stores the TOTP secret in the database and enables it
-per-user.
-
-### 6. Email verification
-
-The registration code also creates a verification token and sends an email with
-a link to verify the account.
-
-The flow is designed to ensure that the user proves control of the email address
-before being treated as a valid account.
-
-## Secure transport and cookie handling
-
-The backend sets cookies with important security attributes:
-
-- `httpOnly: true`
-- `secure: true`
-- `sameSite: 'strict'`
-- limited lifetime for temporary codes or sessions
-
-This reduces the risk of session cookies being exposed to JavaScript or
-cross-site abuse.
-
-## Password and session hashing
-
-The current implementation uses:
-
-- `bcrypt.hash(password, 12)` for password storage
-- `createHash('sha256')` for session-token hashing before DB persistence
-
-This is a good baseline because it avoids comparing or storing raw session
-values directly. It also keeps password storage out of plain text.
-
-## Vault integration
-
-The backend reads secrets from HashiCorp Vault through
-`backend/srcs/security/vault/client.ts`.
-
-Some examples:
-
-- database credentials for Postgres
-- email credentials for SMTP
-
-The client reads the token from a mounted file and fetches secret data from
-Vault endpoints such as:
-
-- `/v1/app/data/postgres-app`
-- `/v1/app/data/email`
-
-This keeps sensitive values out of source code and Docker compose files and is
-aligned with the repo’s broader Vault setup.
-
-## Practical authentication model in this repo
-
-The current flow matches the project’s intended architecture:
-
-- register a user with email + password
-- hash password with bcrypt
-- verify email
-- optionally enable TOTP
-- create HTTP-only secure session cookies
-- authorize the websocket only after a valid session is found
-
-This creates a solid foundation for a more robust game authentication system.
-
-## Summary
-
-The backend security module is the authentication core of the app. It already
-covers the fundamental pieces of a browser-based auth flow: registration,
-password hashing, session cookies, session validation, and 2FA.
+If account mail is missing, check your spams, the backend logs, the SMTP credentials in
+Vault, and the host in the generated link. Registration can return HTTP 201
+even when email delivery fails.

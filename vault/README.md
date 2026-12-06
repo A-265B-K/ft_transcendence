@@ -1,196 +1,77 @@
 # Vault
 
-This directory contains the configuration and documentation for the HashiCorp
-Vault instance used by the project. Vault is the central store for passwords
-and service credentials. Applications receive scoped Vault tokens instead of
-the root token.
+Both Compose stacks run HashiCorp Vault 1.20.4 with file storage in the
+`vault_data` volume, mounted at `/vault/data`. The Vault API and UI are
+available at `http://127.0.0.1:8200` on the host. Services reach Vault at
+`http://vault:8200` on the Compose secrets network. TLS is disabled for this
+local deployment. [Vault configuration](config/vault.hcl)
 
-## Architecture
+## Bootstrap and access
 
-Vault runs as the `vault` service in
-[`docker-compose-dev.yaml`](../docker-compose-dev.yaml) and
-[`docker-compose.yaml`](../docker-compose.yaml).
+Run `make init` from the repository root. Bootstrap initializes Vault with
+five unseal shares and a threshold of three, then mounts the KV v2 engine at
+`app/`. It writes the root token and all shares to the same local
+`.vault_secrets` file with mode `600`. The bootstrap uses the root token for
+administration. Services use the following scoped credentials.
 
-- **Image:** `hashicorp/vault:1.20.4`
-- **Address inside Docker:** `http://vault:8200`
-- **Host address:** `http://127.0.0.1:8200`
-- **Configuration:** [`config/vault.hcl`](config/vault.hcl)
-- **Storage:** the Docker volume `vault_data`, mounted at `/vault/data`
-- **Secrets engine:** KV version 2 mounted at `app/`
-- **TLS:** disabled for the local Docker network; the service is bound to
-  localhost on the host
-
-The Vault configuration uses file storage and enables the web UI. This setup
-is intended for the project environment and should not be exposed directly to
-an untrusted network.
-
-## Bootstrap flow
-
-Vault is normally configured through the project bootstrap rather than by
-running individual Vault commands:
-
-```bash
-make init
-```
-
-The bootstrap process, implemented in
-[`scripts/bootstrap.sh`](../scripts/bootstrap.sh), does the following:
-
-1. Starts Vault and waits for its health endpoint.
-2. Initializes Vault once with five unseal keys and a threshold of three.
-3. Stores the root token and unseal keys in `.vault_secrets` with mode `600`.
-4. Applies three unseal keys when Vault is sealed.
-5. Enables the KV v2 engine at `app/`.
-6. Creates or updates PostgreSQL roles and stores their credentials.
-7. Stores email and Grafana credentials.
-8. Creates scoped service tokens and writes them under `tokens/`.
-
-On later runs, existing valid service tokens are reused. If a token is no
-longer valid, the corresponding token is recreated.
-
-After initialization, start the development stack with:
-
-```bash
-make dev
-```
-
-For the production-like stack, use:
-
-```bash
-make prod
-```
-
-## Secret records
-
-The bootstrap stores the following records in the `app/` KV v2 engine:
-
-| Vault path | Stored values | Consumer |
+| KV record | Contents | Access |
 | --- | --- | --- |
-| `app/postgres` | `username`, `password`, `database` | Bootstrap scripts |
-| `app/postgres-app` | `username`, `password`, `database` | Backend |
-| `app/backups` | `username`, `password`, `database` | Backup service |
-| `app/email` | `username`, `password` | Backend email operations |
-| `app/grafana` | `username`, `password` | Grafana secret-file generation |
+| `app/postgres` | PostgreSQL admin credentials and database | Bootstrap |
+| `app/postgres-app` | Application role credentials and database | Backend read policy |
+| `app/email` | Gmail SMTP credentials | Backend read policy |
+| `app/backups` | Backup role credentials and database | Backup read policy |
+| `app/grafana` | Grafana admin credentials | Grafana read policy used by the secret-file generator |
 
-The backend reads `app/postgres-app` and `app/email` through
-[`backend/srcs/security/vault/client.ts`](../backend/srcs/security/vault/client.ts).
-The backup container reads `app/backups`.
+KV v2 API policies use paths such as `app/data/postgres-app`. Bootstrap reuses
+working tokens or creates renewable replacements with a requested TTL of 8760
+hours. The files are `tokens/.backend_vault_token`,
+`tokens/.backups_vault_token`, and `tokens/.grafana_vault_token`. Bootstrap
+sets the token directory to mode `700` and token files to `600`. Grafana
+receives the generated `tokens/grafana/admin_user` and `admin_password`
+files through Compose secrets.
 
-KV v2 API paths include the `data` segment. For example, the backend reads:
+## Startup and recovery
 
-```text
-GET http://vault:8200/v1/app/data/postgres-app
-```
+`make dev` and `make prod` start Vault and apply the first three saved shares
+if it is sealed. Check initialization and seal state with
+`docker exec vault vault status`. The Compose health check also accepts sealed
+and uninitialized states because it checks listener readiness during bootstrap.
 
-with the service token in the `X-Vault-Token` header.
+Keep `.secret`, `.vault_secrets`, and `tokens/` private. Keep a protected
+backup of `.vault_secrets` alongside your recovery plan for the matching Vault
+data. If a token stops working, rerun `make init` to check and replace invalid
+tokens. If the unseal material is missing, restore the matching file before
+trying to start the stack. `make reinit` deletes local volumes, generated
+credentials, and backups before rebuilding. [Bootstrap and lifecycle](../scripts/README.md)
 
-## Scoped access tokens
+## Secret files and consumers
 
-The bootstrap creates renewable tokens with a one-year TTL. Each token can
-only read the record required by its service:
+| File | Used by |
+| --- | --- |
+| `.secret` | Bootstrap and startup scripts. Copy the [example](../.secret.example) and set mode `600`. |
+| `.vault_secrets` | Vault administration and unsealing. Keep the root token and shares protected along with the matching data volume. |
+| `tokens/.backend_vault_token` | Backend, mounted at `/run/secrets/backend_vault_token`. |
+| `tokens/.backups_vault_token` | Backup service, mounted at `/run/secrets/backups_vault_token`. |
+| `tokens/.grafana_vault_token` | Host-side Grafana secret-file generator. |
+| `tokens/grafana/admin_user` and `tokens/grafana/admin_password` | Grafana, mounted as separate Compose secrets. |
 
-| Token file | Policy | Allowed path |
-| --- | --- | --- |
-| `tokens/.backend_vault_token` | `transcendence-backend` | `app/data/postgres-app`, `app/data/email` |
-| `tokens/.grafana_vault_token` | `transcendence-grafana` | `app/data/grafana` |
-| `tokens/.backups_vault_token` | `transcendence-backups` | `app/data/backups` |
+The backend [Vault client](../backend/srcs/security/vault/client.ts) uses
+`VAULT_ADDR` and sends the mounted token in the `X-Vault-Token` header.
+Its token is read at process startup. The
+[backup script](../backups/backups.sh) likewise loads its token and database
+credentials at startup. After replacing the files, restart the affected
+consumers so they read the updated credentials.
 
-These policies grant `read` only. The root token is used by bootstrap scripts
-to configure Vault, but it must not be passed to application containers.
+## Troubleshooting
 
-## Secret files and permissions
+| Symptom | Check |
+| --- | --- |
+| Vault is healthy in Compose, but secret reads fail | Run `docker exec vault vault status` and check both `Initialized` and `Sealed`. A reachable listener can still be sealed. |
+| Vault is sealed after a restart | Start through `make dev` or `make prod` so [vault-start.sh](../scripts/vault_scripts/vault-start.sh) loads the saved shares. It requires `.vault_secrets` to have mode `600`. |
+| Vault returns a permission error | Check the consumer's token file and the exact KV v2 policy path. Bootstrap checks backend token reuse against `app/postgres-app`; check `app/email` separately if SMTP initialization fails. |
+| Vault data exists but the unseal file is missing | Recover the matching shares from protected storage. A new initialization cannot reconstruct those shares. |
+| Grafana credentials changed in Vault | Startup regenerates the mounted files. An existing Grafana database may still retain the original admin account and password. |
 
-The following files are generated locally and are intentionally ignored by
-Git:
+The initial Vault root token and all five unseal key shares are stored together in `.vault_secrets`. Anyone who gains access to this file has enough shares to unseal Vault and the root token needed for administrative access.
 
-- `.vault_secrets` — the Vault root token and five unseal keys
-- `tokens/.backend_vault_token`
-- `tokens/.grafana_vault_token`
-- `tokens/.backups_vault_token`
-- `tokens/grafana/admin_user`
-- `tokens/grafana/admin_password`
-
-The bootstrap creates the token directory with mode `700` and token/secret
-files with mode `600`. Do not commit these files, copy them into issue
-reports, or share the root token or unseal keys.
-
-The initial values used by bootstrap come from the local `.secret` file. Start
-from [`.secret.example`](../.secret.example), fill in real local values, and
-keep `.secret` private.
-
-## Manual Vault commands
-
-The project scripts are the recommended interface, but these commands are
-useful for inspection. They assume the Vault container is running and the
-root token is available.
-
-Check the service state:
-
-```bash
-docker exec vault vault status
-```
-
-List mounted secret engines:
-
-```bash
-docker exec \
-  -e VAULT_TOKEN="$(sed -n 's/^VAULT_ROOT_TOKEN=//p' .vault_secrets)" \
-  vault vault secrets list
-```
-
-Read a record:
-
-```bash
-docker exec \
-  -e VAULT_TOKEN="$(sed -n 's/^VAULT_ROOT_TOKEN=//p' .vault_secrets)" \
-  vault vault kv get app/postgres-app
-```
-
-Write or update a record only when you understand the bootstrap contract:
-
-```bash
-docker exec \
-  -e VAULT_TOKEN="$(sed -n 's/^VAULT_ROOT_TOKEN=//p' .vault_secrets)" \
-  vault vault kv put app/example key="value"
-```
-
-The root token is not required for normal service operation. Avoid using
-`vault login` interactively on shared terminals because shell history and
-terminal logs may expose credentials.
-
-## Recovery and reset
-
-If Vault is sealed, the normal start script loads `.vault_secrets` and applies
-the first three unseal keys:
-
-```bash
-COMPOSE_FILE=docker-compose-dev.yaml \
-  ./scripts/vault_scripts/vault-start.sh
-```
-
-If `.vault_secrets` is missing while the existing Vault data volume is
-initialized, the data cannot be safely recovered by the project scripts.
-Restore the file from a protected backup or follow your Vault recovery
-procedure.
-
-To intentionally recreate the local environment, use the project lifecycle
-commands:
-
-```bash
-make fclean
-make init
-```
-
-This removes local project state and should only be used when losing the local
-Vault data and credentials is acceptable.
-
-## Relevant files
-
-- [`config/vault.hcl`](config/vault.hcl) — Vault listener and storage config
-- [`scripts/vault_scripts/vault_initialization.sh`](../scripts/vault_scripts/vault_initialization.sh) — first-time initialization
-- [`scripts/vault_scripts/vault_unseal.sh`](../scripts/vault_scripts/vault_unseal.sh) — unsealing
-- [`scripts/vault_scripts/vault_app_kv.sh`](../scripts/vault_scripts/vault_app_kv.sh) — KV engine setup
-- [`scripts/vault_scripts/credentials_storing/`](../scripts/vault_scripts/credentials_storing/) — secret writers
-- [`scripts/vault_scripts/credentials_loading/`](../scripts/vault_scripts/credentials_loading/) — bootstrap secret readers
-- [`scripts/vault_scripts/token_creation/`](../scripts/vault_scripts/token_creation/) — scoped token and policy creation
-- [`backend/srcs/security/vault/client.ts`](../backend/srcs/security/vault/client.ts) — backend Vault client
+Bootstrap creates renewable service tokens. Renewal is manual. If a token expires, run `make init` to replace it, then restart the affected services so they load the new token.
