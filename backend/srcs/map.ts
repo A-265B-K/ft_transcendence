@@ -152,7 +152,7 @@ export class GameMap {
         let attempts = 0;
         while (obstacles.length < count && attempts < count * 20) {
             attempts++;
-            const pos = randomPos(this.width, this.height);
+            const pos = this.randomPosInBoundary();
 
             if (!this.isValidPosition(pos, 5, 4, obstacles)) continue;
 
@@ -193,6 +193,11 @@ export class GameMap {
         return true;
     }
 
+    private randomPosInBoundary(): Vec2 {
+        const pos = randomPos(this.width - 2, this.height - 2);
+        return { x: pos.x + 1, y: pos.y + 1 };
+    }
+
     private generateResourceSpawns(
         obstacles: {
             type: string;
@@ -205,15 +210,15 @@ export class GameMap {
     ) {
         const resources = [];
         const types = [
-            { type: 'wood', amount: 10, respawnTime: 30 },
-            { type: 'iron', amount: 10, respawnTime: 35 }
+            { type: 'wood', amount: 10, respawnTime: 10 },
+            { type: 'iron', amount: 10, respawnTime: 15 }
         ];
 
         let attempts = 0;
 
         while (resources.length < count && attempts < count * 20) {
             attempts++;
-            const pos = randomPos(this.width, this.height);
+            const pos = this.randomPosInBoundary();
 
             if (!this.isValidPosition(pos, 6, 5, obstacles)) continue;
 
@@ -251,7 +256,7 @@ export class GameMap {
 
         const delay = (resource.respawnTime + randomOffset) * 1000;
 
-        const pos = randomPos(this.width, this.height);
+        const pos = this.randomPosInBoundary();
 
         let x;
         let y;
@@ -265,7 +270,7 @@ export class GameMap {
         }
 
         setTimeout(() => {
-            this.resourceSpawns.push(resource);
+            this.resourceSpawns.push({ ...resource, x, y });
 
             socket.nsp.to(roomId).emit('resource_spawned', {
                 resourceId: resource.id,

@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { RECONNECT_GRACE_MS, ROOM_MAX_SIZE } from '../constants.js';
+import { CATAPULT_MAX_HP, RECONNECT_GRACE_MS, ROOM_MAX_SIZE } from '../constants.js';
 import { GameMap } from '../map.js';
 import type { Socket, SocketUser, boulder } from '../types.js';
 import { Player } from '../entities/player.js';
@@ -108,6 +108,16 @@ export class Room {
                 .to(this.roomId)
                 .emit('game_end', { winnerid: winner.getUserId() });
             this.registerwinner(winner.getUsername());
+        } else {
+            for (const player of remainingPlayers) {
+                if (!(
+                    player.getCastle().isDestroyed() &&
+                    player.getEquippedWeapon() == undefined
+                ))
+                    return;
+            }
+            this.finished = true;
+            socket.nsp.to(this.roomId).emit('game_end', {});
         }
     }
 
@@ -358,6 +368,9 @@ export class Room {
         socket.to(this.roomId).emit('player_left', player);
 
         this.players.delete(player.getUserId());
+        for (const catapult of player.getcatapults()) {
+            catapult.takedamage(CATAPULT_MAX_HP);
+        }
         if (this.isHost(player.getUserId()) && this.getPlayerCount() > 0) {
             const newhost = this.players.values().next().value?.getUserId();
             if (newhost) this.hostId = newhost;

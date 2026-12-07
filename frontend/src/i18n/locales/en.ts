@@ -148,6 +148,7 @@ export const en = {
         maxLevel: 'Max level',
         upgradeCastle: 'Upgrade castle',
         chooseTarget: 'Choose a target',
+        castleStats: 'Castle level {{level}} · {{hp}} HP',
 
         dagger: 'Dagger',
         sword: 'Sword',
@@ -158,6 +159,8 @@ export const en = {
         closeForge: 'Close forge',
         openForge: 'Open forge',
 
+        fullScreen: '⛶ Fullscreen',
+        exitFullScreen: '⛶ Exit Fullscreen',
         controls: 'Controls',
         move: 'Move',
         castleAttack: 'Castle attack',
