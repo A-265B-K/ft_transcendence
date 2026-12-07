@@ -1,12 +1,12 @@
 *This project has been created as part of the 42 curriculum by alkuijte, eklymova, dbank & vsoulas*
 
 # Description
-The final 42 Core project allows for a lot of freedom. We decided to create a live multiplayer game. <NAME> is a medieval PvP game with nostalgic 2.5D graphics. It has fast paced matches with 2 to 4 players where the goal is to gather resources, defend your castle and release a siege engine on your opponent. 
+The final 42 Core project allows for a lot of freedom. We decided to create a live multiplayer game. Survival Game is a medieval PvP game with nostalgic 2.5D graphics. It has fast paced matches with 2 to 4 players where the goal is to gather resources, defend your castle and release a siege engine on your opponent. 
 
 The goal of this project was to develop a full-stack web application with a team to teach us about front-end development, teamwork and a work environment close to the real world.
 
 ## Instructions
-To run <NAME> you must run Linux or macOS. There are a few dependencies that are required:
+To run Survival Game you must run Linux or macOS. There are a few dependencies that are required:
 - GNU Make
 - Docker
 - Docker Compose
