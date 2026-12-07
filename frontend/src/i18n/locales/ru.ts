@@ -166,16 +166,19 @@ export const ru = {
         sword: 'Меч',
         spear: 'Копьё',
         axe: 'Топор',
-        buyCatapult: 'Купить катапульту',
+        buyTrebuchet: 'Купить катапульту',
         chooseWeaponToCraft: 'Выберите оружие для создания.',
 
         closeForge: 'Закрыть кузницу',
         openForge: 'Открыть кузницу',
 
+        fullScreen: '⛶ На весь экран',
+        exitFullScreen: '⛶ Выйти из режима',
         controls: 'Управление',
         move: 'Движение',
         castleAttack: 'Атака замком',
         weaponAttack: 'Атака оружием',
-        waitingToRespawn: 'Ожидание возрождения...'
+        waitingToRespawn: 'Ожидание возрождения...',
+        castleStats: 'Уровень замка {{level}} · {{hp}} HP'
     }
 };

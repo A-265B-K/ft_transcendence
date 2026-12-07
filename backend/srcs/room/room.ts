@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { ROOM_MAX_SIZE } from '../constants.js';
+import { TREBUCHET_MAX_HP, ROOM_MAX_SIZE } from '../constants.js';
 import { GameMap } from '../map.js';
 import type { Socket, SocketUser, boulder } from '../types.js';
 import { Player } from '../entities/player.js';
@@ -107,6 +107,16 @@ export class Room {
                 .to(this.roomId)
                 .emit('game_end', { winnerid: winner.getUserId() });
             this.registerwinner(winner.getUsername());
+        } else {
+            for (const player of remainingPlayers) {
+                if (!(
+                    player.getCastle().isDestroyed() &&
+                    player.getEquippedWeapon() == undefined
+                ))
+                    return;
+            }
+            this.finished = true;
+            socket.nsp.to(this.roomId).emit('game_end', {});
         }
     }
 
@@ -290,8 +300,12 @@ export class Room {
 
     leave(socket: Socket, userId: string) {
         const player = this.getPlayerByUserId(userId);
-        if (player?.getSocketId() === socket.id)
+        if (player?.getSocketId() === socket.id) {
             this.removePlayer(socket, player);
+            for (const trebuchet of player.gettrebuchets()) {
+                trebuchet.takedamage(TREBUCHET_MAX_HP);
+            }
+        }
     }
 
     private removePlayer(socket: Socket, player: Player) {
