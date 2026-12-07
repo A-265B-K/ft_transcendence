@@ -364,7 +364,10 @@ export class GameMap {
         this.trebuchetPositions.delete(trebuchetId);
     }
 
-    private hasTrebuchetCollision(position: Vec2, trebuchetId: string): boolean {
+    private hasTrebuchetCollision(
+        position: Vec2,
+        trebuchetId: string
+    ): boolean {
         for (const [otherId, otherPosition] of this.trebuchetPositions) {
             if (
                 otherId !== trebuchetId &&

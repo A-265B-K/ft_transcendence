@@ -338,7 +338,11 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             game.spawnTrebuchet(trebuchetId, position);
         }
 
-        function handletrebuchetbroken({ trebuchetId }: { trebuchetId: string }) {
+        function handletrebuchetbroken({
+            trebuchetId
+        }: {
+            trebuchetId: string;
+        }) {
             game.breakTrebuchet(trebuchetId);
         }
 

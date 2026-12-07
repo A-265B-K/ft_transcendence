@@ -414,7 +414,8 @@ export class GameScene {
             this.camera.y
         );
         for (const [trebuchetId, trebuchet] of this.trebuchets) {
-            if (trebuchet.update(deltaSeconds)) this.deleteTrebuchet(trebuchetId);
+            if (trebuchet.update(deltaSeconds))
+                this.deleteTrebuchet(trebuchetId);
         }
         this.updateBoulders(deltaSeconds);
     }
@@ -484,8 +485,8 @@ export class GameScene {
         if (!trebuchet) return;
 
         trebuchet.fire(direction);
-        void this.playSoundAt(Sound.trebuchetFire, trebuchet.position).then(() =>
-            this.playSoundAt(Sound.trebuchetPullback, trebuchet.position)
+        void this.playSoundAt(Sound.trebuchetFire, trebuchet.position).then(
+            () => this.playSoundAt(Sound.trebuchetPullback, trebuchet.position)
         );
     }
 

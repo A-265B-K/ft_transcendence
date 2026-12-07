@@ -174,7 +174,9 @@ export function Forgemenu({
                                 onClick={() =>
                                     targetDialog.current?.showModal()
                                 }
-                                disabled={!canAffordTrebuchet || castleLevel < 2}
+                                disabled={
+                                    !canAffordTrebuchet || castleLevel < 2
+                                }
                                 className="flex items-center gap-3 rounded-lg bg-slate-700 px-3 py-2 text-left hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <img
