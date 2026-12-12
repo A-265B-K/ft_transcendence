@@ -100,6 +100,14 @@ export const fr = {
         confirmNewPassword: 'Confirmer le nouveau mot de passe',
         resetting: 'Réinitialisation en cours...',
         passwordsDoNotMatch: 'Les mots de passe ne correspondent pas.',
+        'Password must be at least 8 characters':
+            'Le mot de passe doit comporter au moins 8 caractères.',
+        'Password must contain an uppercase letter':
+            'Le mot de passe doit contenir une lettre majuscule.',
+        'Password must contain a lowercase letter':
+            'Le mot de passe doit contenir une lettre minuscule.',
+        'Password must contain a special character':
+            'Le mot de passe doit contenir un caractère spécial.',
         invalidResetToken:
             'Le lien de réinitialisation est invalide ou manquant.',
         passwordResetFailed: 'Échec de la réinitialisation du mot de passe.',
