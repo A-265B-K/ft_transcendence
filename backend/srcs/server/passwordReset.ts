@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { passwordResetRequest } from '../security/auth/passwordReset.js';
+import { validatePassword } from '../security/auth/validatePassword.js';
 import { getCurrentUser } from '../security/session/session.js';
 import {
     findUserByPasswordResetRequestToken,
@@ -82,6 +83,15 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
                 return reply.code(400).send({
                     message: 'Invalid or expired verification token'
                 });
+            }
+
+            if (typeof password != 'string') {
+                return reply.code(400).send({ message: 'Invalid password' });
+            }
+
+            const passwordError = validatePassword(password);
+            if (passwordError) {
+                return reply.code(400).send({ message: passwordError });
             }
 
             const passwordHash = await bcrypt.hash(password, 12);

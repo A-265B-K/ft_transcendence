@@ -61,7 +61,11 @@ export default function Signup({ onBack }: SignupProps) {
             const data = await response.json();
 
             if (!response.ok) {
-                setStatus(data.message ?? t('signupFailed'));
+                setStatus(
+                    typeof data.message === 'string'
+                        ? t(data.message, { defaultValue: data.message })
+                        : t('signupFailed')
+                );
                 return;
             }
 
