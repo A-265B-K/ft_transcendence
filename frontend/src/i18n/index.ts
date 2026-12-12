@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import { en } from './locales/en';
+import { fr } from './locales/fr';
 import { nl } from './locales/nl';
 import { ru } from './locales/ru';
 import { uk } from './locales/uk';
@@ -13,7 +14,8 @@ i18n.use(initReactI18next).init({
         en,
         nl,
         uk,
-        ru
+        ru,
+        fr
     },
     lng: savedLanguage,
     fallbackLng: 'en',
