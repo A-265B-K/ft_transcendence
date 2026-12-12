@@ -52,7 +52,11 @@ export default function ResetPassword({ onBack }: ResetPasswordProps) {
             const data = await response.json();
 
             if (!response.ok) {
-                setStatus(data.message ?? t('passwordResetFailed'));
+                setStatus(
+                    typeof data.message === 'string'
+                        ? t(data.message, { defaultValue: data.message })
+                        : t('passwordResetFailed')
+                );
                 return;
             }
 

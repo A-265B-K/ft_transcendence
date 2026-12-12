@@ -10,6 +10,7 @@ prod:
 init:
 	@mkdir -p ./backups/backups
 	@./scripts/bootstrap.sh
+	@$(MAKE) prod
 
 reinit:
 	@$(MAKE) fclean

@@ -1,165 +1,89 @@
-# Bootstrap scripts
+# Bootstrap and lifecycle scripts
 
-This directory contains the project automation layer used to initialize and run the ft_transcendence stack.
-
-The bootstrap logic is responsible for preparing the environment, validating dependencies, starting Docker services, configuring Vault, and creating the database roles and credentials needed by the application.
-
-## Purpose
-
-The scripts in this folder handle the setup and bootstrapping of the full local environment, including:
-
-- validating required tools and configuration
-- loading environment variables
-- starting and checking Docker services
-- initializing and unsealing Vault
-- creating Vault secret engines and scoped tokens
-- provisioning PostgreSQL users/roles/passwords
-- writing secret files for Grafana and other services
-
-## Main entry points
-
-The usual public commands are defined in the repository root [Makefile](../Makefile):
+Run the [Makefile](../Makefile) commands from the repository root. Setup needs
+Bash, GNU Make, Docker with Compose, and OpenSSL.
 
 ```bash
-make init
-make dev
-make prod
-make down
-make restart
-make fclean
+cp -n .env.example .env
+cp -n .secret.example .secret
+chmod 600 .secret
 ```
 
-The main bootstrap script is:
+Fill in `.secret` before running `make init`. Set `HOSTNAME` in `.env`
+and the `email alert`. Set `TELEGRAF_POSTGRES_PASSWORD` in
+`.secret` for the monitoring login. The loader derives the DSN from that
+password unless `TELEGRAF_POSTGRES_DSN` is supplied. Compose passes the DSN
+to Telegraf as a secret.
+
+| Command | Effect |
+| --- | --- |
+| `make init` | Provisions Vault, PostgreSQL roles, service tokens, and Grafana secret files. |
+| `make dev` | Starts the development stack. |
+| `make prod` | Builds and starts the stack with the WAF and waits for service readiness. |
+| `make down` | Takes down either stack and retains volumes. |
+| `make restart` | Takes down the stack and starts production. |
+| `make fclean` | Removes Compose volumes and images, generated credentials, the bootstrap marker, and local backups. |
+| `make reinit` | Runs the full cleanup followed by bootstrap. |
+
+## What bootstrap does
+
+1. [Bootstrap](bootstrap.sh) checks Docker, required files, and `.secret`
+   permissions, then validates Compose and starts Vault.
+2. [Vault helpers](vault_scripts/) initialize and unseal Vault as needed,
+   enable KV v2, and store the SMTP and Grafana credentials.
+3. [PostgreSQL helpers](postgres_scripts/) detect existing database state.
+   For a new database, bootstrap generates passwords and passes the initial
+   admin password through a temporary mode-`600` Compose secret file removed
+   on exit. For existing data it loads the saved passwords from Vault.
+   Bootstrap provisions separate application, backup, and Telegraf reader roles.
+4. Vault helpers check the scoped service tokens. The
+   [Grafana helper](grafana_scripts/grafana_write_secret_files.sh) writes
+   the admin secret files. Bootstrap then creates `.bootstrap_complete`.
+
+The [start scripts](makefile/) require the bootstrap marker, start and unseal
+Vault, and regenerate Grafana's secret files before starting the stack. For
+startup failures, check the script's last error, `docker exec vault vault status`,
+and the relevant service logs. If a service token has expired, rerun
+`make init` to refresh it. [Vault recovery](../vault/README.md)
+
+## Where to look when a step fails
+
+| File or directory | Responsibility |
+| --- | --- |
+| [common.sh](common.sh) | Shared logging and Docker, file, and initialization checks |
+| [config.sh](config.sh) | Compose file names, Vault paths, token names, and database defaults |
+| [load-env.sh](load-env.sh) | Sources the trusted local Bash file `.secret`, validates required settings, and exports the Telegraf DSN |
+| [docker-compose-bootstrap.yaml](../docker-compose-bootstrap.yaml) | Supplies the initial PostgreSQL password secret on a fresh database |
+| [vault_scripts/](vault_scripts/) | Vault status, initialization, unsealing, KV setup, and token provisioning |
+| [postgres_scripts/](postgres_scripts/) | Database state detection and application, backup, and monitoring grants |
+| [grafana_scripts/](grafana_scripts/) | Generates the files mounted as Grafana admin secrets |
+| [makefile/](makefile/) | Stack startup, shutdown, restart, and cleanup |
+
+Use the same Compose file as the running stack when checking status and logs.
+For the production-like stack:
 
 ```bash
-./scripts/bootstrap.sh
+docker compose -f docker-compose.yaml ps
+docker exec vault vault status
+docker compose -f docker-compose.yaml logs --tail=100 backend postgres vault
 ```
 
-This is the orchestration entry point that wires together the smaller components.
+For development, substitute `docker-compose-dev.yaml`. The Make scripts load
+`.secret` before invoking Compose. A direct Compose command that needs those
+variables may require sourcing `scripts/load-env.sh` first. Use
+`docker compose config --quiet` to validate configuration without printing
+resolved credentials.
 
-## Directory structure
+### Interrupted setup
 
-- `bootstrap.sh` — main end-to-end bootstrap flow
-- `common.sh` — shared logging, error handling, and validation helpers
-- `config.sh` — default file paths, container names, and Vault/PostgreSQL configuration constants
-- `load-env.sh` — loads project environment variables
-- `vault_scripts/` — Vault initialization, unseal, token creation, and secret storage/loading logic
-- `postgres_scripts/` — PostgreSQL role creation and credential setup
-- `grafana_scripts/` — Grafana secrets and token file generation
-- `makefile/` — project lifecycle commands used by the main Make targets
+Bootstrap branches on whether the PostgreSQL data directory already exists.
+A first run can initialize PostgreSQL before it writes the corresponding
+credentials into Vault. If an interrupted run leaves a populated volume and
+the next run reports missing database credentials, inspect which Vault records
+were written and preserve the volume while you recover the matching credentials.
+Use `make reinit` only when you intend to delete local data, generated secrets,
+and local backups. `make cleanvolumes` also removes the PostgreSQL volume.
 
-## Bootstrap flow
-
-The bootstrap process follows this sequence:
-
-1. Validate Docker and required files
-2. Check that `.secret` exists and has the correct permissions
-3. Ensure the Vault token directory exists and is secured
-4. Load environment configuration
-5. Start the Vault container and wait for it to become healthy
-6. Initialize Vault if needed and persist the root token / unseal keys to `.vault_secrets`
-7. Unseal Vault
-8. Enable the `app/` KV v2 engine and configure project secrets
-9. Start PostgreSQL and wait for it to become ready
-10. Verify PostgreSQL access and generate database credentials when needed
-11. Create application, backups, and Telegraf reader roles in PostgreSQL
-12. Store credentials in Vault
-13. Create service-specific Vault tokens
-14. Generate Grafana secret files
-
-Set `TELEGRAF_POSTGRES_PASSWORD` in `.secret` before running `make init` to enable Telegraf's database login. The environment loader derives the connection string from the same password and passes it to Telegraf through a Compose secret.
-15. Mark bootstrap completion
-
-## Key files
-
-### `common.sh`
-
-This file defines shared helpers such as:
-
-- `log()` for project status output
-- `die()` for fail-fast error handling
-- `require_docker()` for environment checks
-- `require_file()` and `require_var()` for validating required configuration
-- `require_initialized()` for checking whether Vault has already been initialized
-
-### `config.sh`
-
-This file centralizes the project’s fixed names and paths, including:
-
-- `SECRET_FILE=".secret"`
-- `VAULT_CONTAINER="vault"`
-- `VAULT_TOKEN_DIR="tokens"`
-- `VAULT_SECRETS_FILE=".vault_secrets"`
-- `COMPOSE_FILE_DEV="docker-compose-dev.yaml"`
-- `BOOTSTRAP_COMPOSE_FILE_DEV="docker-compose-bootstrap.yaml"`
-- default Vault and PostgreSQL token names and policies
-
-### `bootstrap.sh`
-
-This is the main orchestration script and should be treated as the primary setup entry point. It brings together all initialization logic from the other subfolders.
-
-## Typical usage
-
-### First-time setup
-
-```bash
-make init
-```
-
-or directly:
-
-```bash
-./scripts/bootstrap.sh
-```
-
-### Development stack
-
-```bash
-make dev
-```
-
-### Production-like stack
-
-```bash
-make prod
-```
-
-### Clean reset
-
-```bash
-make fclean
-make init
-```
-
-## Security and operational notes
-
-- `.secret` and `.vault_secrets` must remain private and are not meant to be committed
-- Vault token and secret files should be created with restricted permissions (`600` or `700` where needed)
-- The root Vault token should not be used by applications directly; scoped tokens are preferred
-- The bootstrap scripts assume a Docker-enabled local environment and will fail early if dependencies are missing
-- Generated passwords and tokens are created at runtime and stored in Vault or secure token files
-
-## Troubleshooting
-
-If the bootstrap fails, check the following first:
-
-- Docker is installed and the daemon is running
-- `.secret` exists and is readable
-- the required Docker Compose files are valid
-- Vault is initialized and unsealed
-- PostgreSQL is reachable and accepting credentials
-- token files in `tokens/` are present and valid
-
-Useful checks:
-
-```bash
-docker compose -f docker-compose-dev.yaml config
-
-docker exec -it vault vault status
-
-ls -l .secret .vault_secrets tokens
-```
-
-## Summary
-
-The scripts folder is the project’s automation engine: it bootstraps the local environment, provisions secrets, initializes infrastructure, and keeps the development stack consistent across machines.
+The app and backup role scripts currently run `psql` without `ON_ERROR_STOP`.
+If role provisioning is reported as successful but a service cannot connect,
+check its actual database login and grants.

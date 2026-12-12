@@ -3,11 +3,6 @@
 docker compose exec postgres sh then --> psql -U "$POSTGRES_USER" -d
 "$POSTGRES_DB" then --> \dt then --> SELECT * FROM users;
 
-# google account credentials
-
-EMAIL_USER=survivalgamecodam42@gmail.com EMAIL_APP_PASSWORD=rgyg pwpe nxcw oyvv
-EMAIL_PASSWORD=#764bcksu97#!@
-
 # registration flow
 
 Signup.tsx sends POST /register server.js receives it registration.js validates

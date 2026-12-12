@@ -16,6 +16,7 @@ export default function LanguageSwitcher() {
             <option value="nl">🇳🇱 Nederlands</option>
             <option value="uk">🇺🇦 Українська</option>
             <option value="ru">🇷🇺 Русский</option>
+            <option value="fr">🇫🇷 Français</option>
         </select>
     );
 }
