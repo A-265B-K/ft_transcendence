@@ -3,7 +3,7 @@
 A quick reference for presenting the project's security controls and finding
 evidence in the logs. Run commands from the repository root. For a fresh
 installation, run `make init` first. Use `make prod` to start the stack with
-ModSecurity and CRS.
+ModSecurity and CRS if server is stopped.
 
 ## Quick evaluation walkthrough
 
@@ -301,9 +301,6 @@ Expected: a successful JSON response containing a sample value of **`1`**
 
 - The account cooldown has been tested sequentially, **not** hardened against
   concurrent login races.
-- CSRF, Socket.IO event-level authorization, comprehensive input validation,
-  security headers, and container least-privilege hardening still require
-  review.
 - Re-run these commands after changes. Exact CRS rule IDs and behavior may
   change with rule updates.
 - Avoid `make fclean` for a demonstration: it can delete named database/Vault
