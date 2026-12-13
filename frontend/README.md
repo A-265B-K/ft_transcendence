@@ -1,212 +1,101 @@
 # Frontend
 
-## 1. Overview
+The frontend is a React single-page application with route-level UI and an
+imperative PixiJS game renderer. React owns navigation, forms, menus, and the
+game HUD. The game subsystem owns its Pixi application, world objects, input,
+and per-frame rendering. HTTP `fetch` calls handle authentication and health
+checks; a shared Socket.IO client handles room and game events.
 
-The frontend is a React single-page application for a multiplayer isometric
-castle-survival game. It provides:
+## Technology
 
-- account creation, sign-in, session restoration, logout, email/password
-  recovery, and two-factor authentication;
-- room creation, room discovery, joining, lobby updates, and game start;
-- a PixiJS-rendered game world with players, castles, resources, weapons,
-  catapults, projectiles, and camera movement;
-- React HUD and menus for health, inventory, forge actions, castle upgrades,
-  pausing, spectating, and end-game results.
+| Technology                | Use                                            |
+| ------------------------- | ---------------------------------------------- |
+| React 19 and TypeScript 6 | UI components, local state, and typed payloads |
+| React Router DOM 7        | Browser routes and navigation                  |
+| PixiJS 8                  | Game canvas, sprites, containers, and ticker   |
+| Socket.IO Client 4        | Room and real-time game communication          |
+| i18next and react-i18next | UI translations                                |
+| Vite 8 and Tailwind CSS 4 | Development/build tooling and utility styling  |
 
-The frontend owns presentation, local input, rendering, and optimistic local
-movement. The backend owns authentication, room membership, authoritative
-movement correction, combat results, resources, upgrades, catapults, and win
-conditions. HTTP is used for account/session operations; Socket.IO is used for
-lobbies and real-time game state.
+Components use React's built-in hooks and keep UI state locally; `AppContent`
+owns the cross-route session and room state.
 
-The application is initialized by [`src/main.tsx`](./src/main.tsx), which mounts
-[`App`](./src/App.tsx). `App` owns top-level user and joined-game state and
-renders routes. [`GameCanvas`](./src/pages/GameCanvas.tsx) creates and destroys
-a Pixi [`Game`](./src/game/Game.ts) instance and translates socket events into
-game-engine calls and React HUD state.
-
-Detailed guides:
-
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Game engine](./docs/GAME_ENGINE.md)
-- [Multiplayer](./docs/MULTIPLAYER.md)
-- [Development](./docs/DEVELOPMENT.md)
-
-## 2. Technology Stack
-
-| Technology                           | Use in this frontend                                               |
-| ------------------------------------ | ------------------------------------------------------------------ |
-| React 19                             | Component-based UI and local page/HUD state                        |
-| TypeScript 6                         | Typed React, socket payloads, and game entities                    |
-| Vite 8                               | Development server, HMR, module graph, and production bundling     |
-| PixiJS 8                             | WebGL/canvas rendering, sprites, animation, containers, and ticker |
-| Socket.IO Client 4                   | Persistent lobby and multiplayer game connection                   |
-| React Router DOM 7                   | Browser routes and navigation                                      |
-| i18next + react-i18next              | English, Dutch, Russian, and Ukrainian translations                |
-| Tailwind CSS 4 + `@tailwindcss/vite` | Utility-first UI styling through the Vite plugin                   |
-| ESLint 10                            | JavaScript/TypeScript linting                                      |
-| Prettier 3                           | Formatting checks and formatting                                   |
-
-There is no Redux, Zustand, React Context, custom hook directory, or frontend
-HTTP service layer. Fetch calls are made in the relevant pages and global
-session logic in `App.tsx`.
-
-## 3. Project Structure
+## Source layout
 
 ```text
-frontend/
-├── Dockerfile
-├── eslint.config.js
-├── index.html
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── tsconfig.app.json
-├── tsconfig.node.json
-├── vite.config.ts
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── DEVELOPMENT.md
-│   ├── GAME_ENGINE.md
-│   └── MULTIPLAYER.md
-└── src/
-    ├── App.tsx
-    ├── main.tsx
-    ├── index.css
-    ├── socket.ts
-    ├── assets/
-    │   ├── player and terrain textures
-    │   ├── castle and castle-boon textures
-    │   ├── catapult textures
-    │   └── weapons/{axe,dagger,spear,sword}/
-    ├── components/
-    │   ├── Forgemenu.tsx
-    │   ├── Inventory.tsx
-    │   └── LanguageSwitcher.tsx
-    ├── game/
-    │   ├── Game.ts
-    │   ├── assets/loadGameTextures.ts
-    │   ├── config/constants.ts
-    │   ├── entities/
-    │   │   ├── Castle.ts
-    │   │   ├── Inventory.ts
-    │   │   ├── Player.ts
-    │   │   ├── RemotePlayer.ts
-    │   │   ├── catapult.ts
-    │   │   └── weapons/{weapon,axe,dagger,spear,sword}.ts
-    │   ├── scenes/GameScene.ts
-    │   ├── systems/{Camera,Input}.ts
-    │   └── world/{GameMap,TileType,iso,tileResource}.ts
-    ├── i18n/
-    │   ├── index.ts
-    │   └── locales/{en,nl,ru,uk}.ts
-    ├── pages/
-    │   ├── authentication and recovery pages
-    │   ├── lobby and room pages
-    │   ├── game menu, canvas, pause, and end-game pages
-    │   └── small prop/type definitions
-    └── types/
-        ├── game.ts
-        └── user.ts
+src/
+├── App.tsx                 # Router, session, health check, and room restoration
+├── main.tsx                # React entry point, CSS, and i18n initialization
+├── socket.ts               # Shared Socket.IO connection
+├── components/             # Forge, inventory, and language switcher UI
+├── pages/                  # Authentication, settings, lobby, and game screens
+├── game/
+│   ├── Game.ts             # Pixi lifecycle and facade for GameScene
+│   ├── scenes/GameScene.ts # World construction, updates, and game actions
+│   ├── entities/           # Players, castles, catapults, inventory, weapons
+│   ├── systems/            # Input, camera, and audio
+│   ├── world/              # Map, tile types/resources, and isometric projection
+│   └── assets/             # Texture and sound loading / URL lookup
+├── i18n/                   # i18next setup and locale objects
+└── types/game.ts           # Shared room, player, map, and game payload types
 ```
 
-`components/` contains reusable React UI. `pages/` contains route-level screens.
-`game/` is an imperative PixiJS subsystem and does not use React rendering.
-`socket.ts` is the singleton Socket.IO connection wrapper. `types/game.ts`
-defines the shared frontend representation of room, map, player, inventory, and
-attack payloads. Assets are imported by Vite and loaded into Pixi textures by
-`loadGameTextures.ts`.
+`src/assets` is a Git submodule used by the game asset URL and texture loaders.
 
-## 4. Application Architecture
+## Routes and important components
 
-### Entry point and routing
+`App` wraps `AppContent` in `BrowserRouter`. `AppContent` defines these screens:
 
-`main.tsx` imports global CSS and i18n, finds `#root`, and renders `App`. `App`
-wraps `AppContent` in `BrowserRouter`. `AppContent` checks `GET /api/auth/me`,
-monitors `GET /api/ping`, and conditionally redirects unauthenticated users from
-protected routes to `/login`.
+| Route                                                                           | Screen                                |
+| ------------------------------------------------------------------------------- | ------------------------------------- |
+| `/`                                                                             | Main menu                             |
+| `/signup`, `/login`                                                             | Registration and sign-in              |
+| `/forgot-password`, `/reset-password`                                           | Password recovery                     |
+| `/game-menu`                                                                    | Authenticated game menu               |
+| `/game-menu/create-room`, `/game-menu/join-room`                                | Create or find a room                 |
+| `/game-menu/room/:roomId`                                                       | Room lobby                            |
+| `/game`                                                                         | Active or restored game               |
+| `/settings`, `/settings/password-reset`, `/settings/2fa`, `/settings/2fa/setup` | Account settings                      |
+| `/verify-2fa`                                                                   | Login-time second-factor verification |
+| `/disconnected`                                                                 | Backend unavailable screen            |
 
-Routes currently defined in `App.tsx` are:
+Unauthenticated access to protected routes redirects to `/login`; unmatched
+routes redirect to `/`.
 
-| Route                      | Screen/guard                         |
-| -------------------------- | ------------------------------------ |
-| `/`                        | Main menu                            |
-| `/signup`                  | Registration                         |
-| `/login`                   | Sign-in                              |
-| `/forgot-password`         | Password-reset request               |
-| `/reset-password`          | Token-based password reset           |
-| `/game-menu`               | Authenticated game menu              |
-| `/game-menu/create-room`   | Authenticated room creation          |
-| `/game-menu/join-room`     | Authenticated room browser/code join |
-| `/game-menu/room/:roomId`  | Authenticated lobby                  |
-| `/game`                    | Reconnected or active game           |
-| `/settings`                | Settings                             |
-| `/settings/password-reset` | Authenticated password-reset request |
-| `/settings/2fa`            | Two-factor settings                  |
-| `/settings/2fa/setup`      | Two-factor setup confirmation        |
-| `/verify-2fa`              | Login-time two-factor verification   |
-| `/disconnected`            | Backend unavailable screen           |
-| `*`                        | Redirect to `/`                      |
+Important UI responsibilities:
 
-### Component and engine relationship
+- `AppContent` checks `/api/auth/me`, monitors `/api/ping`, routes users, and
+  stores the authenticated user and current `JoinedPayload`.
+- `CreateRoom`, `JoinRoom`, and `Room` use the shared socket to create/join a
+  room, list rooms, update lobby state, and start a game.
+- `GameCanvas` owns the game screen lifecycle, socket event handlers, HUD state,
+  fullscreen and pause controls, and the React overlay around the Pixi canvas.
+- `Forgemenu` submits crafting, armor, catapult, and castle-upgrade requests.
+  `Inventory` displays resource counts supplied by the game screen.
+- Authentication and settings pages make their own HTTP requests; there is no
+  shared HTTP service layer.
 
-```mermaid
-flowchart TD
-    M[main.tsx] --> A[App]
-    A --> R[BrowserRouter and Routes]
-    R --> P[GameCanvas]
-    P --> H[React HUD: Inventory, Forge, pause, endgame]
-    P --> G[Game]
-    G --> PIX[Pixi Application and ticker]
-    G --> S[GameScene]
-    S --> W[World, map, camera, entities]
-    P <--> SO[Socket singleton]
-    SO <--> BE[Backend]
-    P -->|HUD snapshots and event handlers| H
-```
+## State and lifecycle
 
-`Game.start()` initializes a Pixi `Application`, appends its canvas to the
-React-owned `div`, loads all textures, creates `GameScene`, and starts the
-ticker. Each ticker frame updates weapon animations, remote hit animations,
-input-driven scene state, camera, visible map tiles, catapults, and boulders.
-The cleanup function in `GameCanvas` removes every listener, clears its
-interval, calls `game.destroy()`, and destroys the Pixi application.
+`AppContent` uses built-in `useState`, `useRef`, and `useEffect` for session,
+room, and route lifecycle state. Pages keep form/lobby state locally.
+`GameCanvas` stores `Game` in a ref, uses React state for HUD values, and
+periodically reads inventory, castle direction, and proximity snapshots from the
+engine. There are no custom hooks or Context providers.
 
-React does not render game sprites. It polls small engine snapshots every 32 ms
-for inventory, castle direction, and proximity flags, while socket handlers
-update React state for HP, castle HP/level, opponents, armor, spectating, and
-the winner.
+When `/game` has a `JoinedPayload`, `GameCanvas` creates `Game`, starts Pixi,
+and subscribes to game events. On cleanup it removes its named socket handlers,
+clears the HUD polling interval, and destroys the game. The engine is
+independent of React rendering; UI changes do not render game sprites.
 
-## 5. Authentication and User Flow
+See the focused guides:
 
-- **Registration:** `SignUp.tsx` validates required fields, password equality,
-  and privacy/terms checkboxes, then posts `/api/auth/register` with `username`,
-  `email`, `password`, `acceptedPrivacy`, and `acceptedTerms`.
-- **Login:** `Login.tsx` posts `/api/auth/signin` with email/password and
-  `credentials: 'include'`. A successful response supplies `data.user`. When
-  `data.requireTwoFactor` is true, the screen navigates to `/verify-2fa`;
-  otherwise the socket is initialized and `App` navigates to `/game-menu`.
-- **Session:** on startup `App` calls `/api/auth/me` with credentials. The
-  frontend stores the returned user in React state; it does not persist an
-  access token in browser storage.
-- **Logout:** `App.logout()` posts `/api/auth/logout`, disconnects Socket.IO,
-  clears joined game state and `gameRoomId`, and returns to `/`.
-- **Password reset:** `ForgotPassword.tsx` and `PasswordResetRequest.tsx` post
-  `/api/auth/password-reset/request`. `ResetPassword.tsx` posts
-  `/api/auth/password-reset` with a reset `token` and new password.
-- **Two-factor authentication:** login verification posts
-  `/api/auth/2fa/verify`, then re-checks `/api/auth/me`. Settings use
-  `/api/auth/2fa/status`, `/api/auth/2fa/setup` (password and returned QR code),
-  `/api/auth/2fa/confirm` (token), and `/api/auth/2fa/disable` (password).
-- **Email verification:** no frontend email-verification page or direct
-  email-verification fetch is implemented in `src`. The Vite proxy reserves
-  `/verify-email`, indicating that verification is handled by backend/proxy
-  routing rather than an implemented React screen.
+- [Architecture and state ownership](./docs/ARCHITECTURE.md)
+- [PixiJS game engine](./docs/GAME_ENGINE.md)
+- [Socket.IO and HTTP communication](./docs/MULTIPLAYER.md)
+- [Development and troubleshooting](./docs/DEVELOPMENT.md)
 
-The server health loop runs every two seconds after authentication (and on the
-disconnected route). Three failed `/api/ping` checks clear user/game state,
-disconnect the socket, and navigate to `/disconnected`. A successful check from
-that screen returns to `/`.
+## HTTP API
 
 ## 6. Game Architecture
 
@@ -380,10 +269,10 @@ HTTP endpoints referenced in `src` are:
 
 ```text
 GET  /api/auth/me
+GET  /api/ping
 POST /api/auth/register
 POST /api/auth/signin
 POST /api/auth/logout
-GET  /api/ping
 POST /api/auth/password-reset/request
 POST /api/auth/password-reset
 GET  /api/auth/2fa/status
@@ -393,39 +282,18 @@ POST /api/auth/2fa/disable
 POST /api/auth/2fa/verify
 ```
 
-Pages parse JSON responses and display `data.message` where available. Network
-failures are converted to localized status messages in forms; the global health
-check logs failures and transitions to `/disconnected`.
+## Development
 
-### WebSocket
-
-Room and game operations use the singleton Socket.IO connection described in
-[MULTIPLAYER.md](./docs/MULTIPLAYER.md). HTTP and socket state are separate:
-HTTP establishes/restores the browser session, while socket events establish
-room/game membership and deliver real-time state.
-
-## 12. Development Setup
-
-From `frontend/`:
+From `frontend/`, install dependencies and use the scripts in `package.json`:
 
 ```bash
 npm ci
-npm run dev
-npm run build
-npm run typecheck
-npm run lint
-npm run format:check
-npm run format
-npm run preview
 ```
 
-`package.json` has no test script and no test framework is configured. The
-development Docker service is defined in the repository-level
-`docker-compose-dev.yaml`; from the repository root:
+For Docker setup, proxy behavior, and troubleshooting, see
+[Development](./docs/DEVELOPMENT.md).
 
-```bash
-docker compose -f docker-compose-dev.yaml up --build frontend backend nginx_dev
-```
+## Internationalization
 
 The frontend container runs Vite on `0.0.0.0` and the compose healthcheck
 expects port 5173. See [DEVELOPMENT.md](./docs/DEVELOPMENT.md) for the exact

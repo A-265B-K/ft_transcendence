@@ -20,6 +20,11 @@ export const ru = {
         playerInventory: 'Инвентарь игрока',
 
         connectionLost: 'Соединение потеряно',
+        checkingSession: 'Проверка сеанса...',
+        reconnectingToGame: 'Повторное подключение к игре...',
+        reconnectingToRoom: 'Повторное подключение к комнате...',
+        roomUnavailable: 'Комната больше недоступна.',
+        openGameMenu: 'Открыть игровое меню',
         disconnectedSeverDown:
             'Вы были отключены, поскольку сервер мог перестать работать или задержка вашего соединения стала слишком высокой.',
 
@@ -40,6 +45,7 @@ export const ru = {
         shareCode: 'Поделитесь кодом с друзьями',
         roomName: 'Название комнаты',
         roomCode: 'Код комнаты',
+        invitationCode: 'Код приглашения',
         copied: 'Скопировано!',
         copyCode: 'Копировать код',
         players: 'игроков',
@@ -76,6 +82,7 @@ export const ru = {
         signIn: 'Войти',
         signInContinue: 'Войдите, чтобы продолжить игру.',
         email: 'Электронная почта',
+        enterEmail: 'Сначала введите адрес электронной почты.',
         password: 'Пароль',
         forgotYourPassword: 'Забыли пароль?',
         signInButton: 'Войти',
@@ -97,14 +104,24 @@ export const ru = {
         enterNewPassword: 'Введите новый пароль ниже.',
         newPassword: 'Новый пароль',
         confirmNewPassword: 'Подтвердите новый пароль',
-        resetting: 'Сброс...',
+        resetting: 'Сброс пароля...',
         passwordsDoNotMatch: 'Пароли не совпадают.',
+        'Password must be at least 8 characters':
+            'Пароль должен содержать не менее 8 символов.',
+        'Password must contain an uppercase letter':
+            'Пароль должен содержать хотя бы одну заглавную букву.',
+        'Password must contain a lowercase letter':
+            'Пароль должен содержать хотя бы одну строчную букву.',
+        'Password must contain a number':
+            'Пароль должен содержать хотя бы одну цифру.',
+        'Password must contain a special character':
+            'Пароль должен содержать специальный символ.',
         invalidResetToken:
-            'Недействительный или отсутствующий токен сброса пароля.',
+            'Ссылка для сброса пароля недействительна или отсутствует.',
         passwordResetFailed: 'Не удалось сбросить пароль.',
         passwordResetSuccessful: 'Пароль успешно сброшен.',
-        backendError: 'Не удалось подключиться к серверу.',
-        backToMainMenu: 'Назад в главное меню',
+        backendError: 'Не удалось связаться с сервером.',
+        backToMainMenu: 'Вернуться в главное меню',
 
         acceptPrivacyPolicy: 'Вы должны принять Политику конфиденциальности.',
         acceptTerms: 'Вы должны принять Условия использования.',

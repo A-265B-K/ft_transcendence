@@ -19,6 +19,11 @@ export const en = {
         playerInventory: 'Player inventory',
 
         connectionLost: 'Connection lost',
+        checkingSession: 'Checking session...',
+        reconnectingToGame: 'Reconnecting to game...',
+        reconnectingToRoom: 'Reconnecting to room...',
+        roomUnavailable: 'Room is no longer available.',
+        openGameMenu: 'Open game menu',
         disconnectedSeverDown:
             'You were disconnected because the server may have gone down or your connection latency became too high.\nTrying to reconnect...',
         //forgot password
@@ -38,6 +43,7 @@ export const en = {
         shareCode: 'Share the code with your friends',
         roomName: 'Room name',
         roomCode: 'Room code',
+        invitationCode: 'Invitation code',
         copied: 'Copied!',
         copyCode: 'Copy Code',
         players: 'players',
@@ -72,6 +78,7 @@ export const en = {
         signIn: 'Sign in',
         signInContinue: 'Sign in to continue playing.',
         email: 'Email',
+        enterEmail: 'Enter your email address first.',
         password: 'Password',
         forgotYourPassword: 'Forgot your password?',
         signInButton: 'Sign In',
@@ -85,13 +92,23 @@ export const en = {
         readyToPlay: 'Ready to play?',
         createOrSignIn: 'Create an account or sign in.',
         createAccount: 'Create account',
-        //reset password
+
+        // reset password
         resetPassword: 'Reset password',
         enterNewPassword: 'Enter your new password below.',
         newPassword: 'New password',
         confirmNewPassword: 'Confirm new password',
         resetting: 'Resetting...',
         passwordsDoNotMatch: 'Passwords do not match.',
+        'Password must be at least 8 characters':
+            'Password must be at least 8 characters',
+        'Password must contain an uppercase letter':
+            'Password must contain an uppercase letter',
+        'Password must contain a lowercase letter':
+            'Password must contain a lowercase letter',
+        'Password must contain a number': 'Password must contain a number',
+        'Password must contain a special character':
+            'Password must contain a special character',
         invalidResetToken: 'Invalid or missing password reset token.',
         passwordResetFailed: 'Password reset failed.',
         passwordResetSuccessful: 'Password reset successfully.',

@@ -4,15 +4,13 @@
 
 Run from `frontend/`:
 
-```bash
-npm ci
-npm run dev
-npm run typecheck
-npm run lint
-npm run format:check
-npm run build
-npm run preview
-```
+| Command                | Description                         |
+| ---------------------- | ----------------------------------- |
+| `npm ci`               | Install dependencies.               |
+| `npm run dev`          | Starts the Vite development server. |
+| `npm run typecheck`    | Checks TypeScript types.            |
+| `npm run build`        | Builds the frontend for production. |
+| `npm run format:check` | Checks code formatting.             |
 
 There is no configured test script or test framework.
 
@@ -53,4 +51,7 @@ scripts, with no separate Prettier config file tracked under `frontend/`.
   complete `JoinedPayload`.
 - If socket handlers duplicate, check that the owning page's effect cleanup runs
   and that all code uses the singleton from `src/socket.ts`.
-- If a translation key is missing, add it to all four locale files.
+- The runtime registers English, Dutch, French, Russian, and Ukrainian in
+  `src/i18n/index.ts`; `LanguageSwitcher` exposes those same four choices.
+- If an image or sound is missing, check that `frontend/src/assets` is
+  initialized and that the file path matches the asset loader's glob.

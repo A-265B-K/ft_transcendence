@@ -18,6 +18,11 @@ export const uk = {
         playerInventory: 'Інвентар гравця',
 
         connectionLost: 'З’єднання втрачено',
+        checkingSession: 'Перевірка сеансу...',
+        reconnectingToGame: 'Повторне підключення до гри...',
+        reconnectingToRoom: 'Повторне підключення до кімнати...',
+        roomUnavailable: 'Кімната більше недоступна.',
+        openGameMenu: 'Відкрити ігрове меню',
         disconnectedSeverDown:
             'З’єднання перервано, оскільки сервер міг припинити роботу або затримка з’єднання стала надто високою.\nСпроба повторного підключення...',
         // forgot password
@@ -39,6 +44,7 @@ export const uk = {
         shareCode: 'Поділіться кодом із друзями',
         roomName: 'Назва кімнати',
         roomCode: 'Код кімнати',
+        invitationCode: 'Код запрошення',
         copied: 'Скопійовано!',
         copyCode: 'Копіювати код',
         players: 'гравців',
@@ -73,6 +79,7 @@ export const uk = {
         signIn: 'Увійти',
         signInContinue: 'Увійдіть, щоб продовжити гру.',
         email: 'Електронна пошта',
+        enterEmail: 'Спочатку введіть електронну адресу.',
         password: 'Пароль',
         forgotYourPassword: 'Забули пароль?',
         signInButton: 'Увійти',
@@ -86,16 +93,27 @@ export const uk = {
         readyToPlay: 'Готові грати?',
         createOrSignIn: 'Створіть обліковий запис або увійдіть.',
         createAccount: 'Створити обліковий запис',
+
         // reset password
         resetPassword: 'Скинути пароль',
         enterNewPassword: 'Введіть новий пароль нижче.',
         newPassword: 'Новий пароль',
-        confirmNewPassword: 'Підтвердіть новий пароль',
+        confirmNewPassword: 'Підтвердити новий пароль',
         resetting: 'Скидання...',
         passwordsDoNotMatch: 'Паролі не збігаються.',
-        invalidResetToken: 'Недійсний або відсутній токен для скидання пароля.',
+        'Password must be at least 8 characters':
+            'Пароль має містити щонайменше 8 символів.',
+        'Password must contain an uppercase letter':
+            'Пароль має містити велику літеру.',
+        'Password must contain a lowercase letter':
+            'Пароль має містити малу літеру.',
+        'Password must contain a number': 'Пароль має містити цифру.',
+        'Password must contain a special character':
+            'Пароль має містити спеціальний символ.',
+        invalidResetToken:
+            'Посилання для скидання пароля недійсне або відсутнє.',
         passwordResetFailed: 'Не вдалося скинути пароль.',
-        passwordResetSuccessful: 'Пароль успішно скинуто.',
+        passwordResetSuccessful: 'Пароль успішно змінено.',
         backendError: 'Не вдалося зв’язатися із сервером.',
         backToMainMenu: 'Повернутися до головного меню',
 
