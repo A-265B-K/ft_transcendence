@@ -1,3 +1,4 @@
+import { isValidEmail } from '../validation/validateEmail';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ForgotPasswordProps } from './forgotPasswordProps';
@@ -15,6 +16,11 @@ export default function ForgotPassword({ onBack }: ForgotPasswordProps) {
 
         if (!email.trim()) {
             setStatus(t('forgotPasswordEmailRequired'));
+            return;
+        }
+
+        if (!isValidEmail(email.trim())) {
+            setStatus('Enter a valid email address.');
             return;
         }
 

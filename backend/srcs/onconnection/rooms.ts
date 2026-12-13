@@ -17,8 +17,9 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         socket.emit('rooms_list', roomManager.getRooms());
     });
 
-    socket.on('get_room_by_code', ({ code }: { code: unknown }) => {
-        if (typeof code !== 'string') {
+    socket.on('get_room_by_code', (data?: { code?: unknown } | null) => {
+        const code = data?.code;
+        if (typeof code !== 'string' || !/^[A-Z0-9]{6}$/.test(code)) {
             socket.emit('join_error', {
                 message: 'Invalid room code'
             });
@@ -37,7 +38,8 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         socket.emit('room_info', room.getRoomInfo());
     });
 
-    socket.on('create_room', ({ name }: { name: unknown }) => {
+    socket.on('create_room', (data?: { name?: unknown } | null) => {
+        const name = data?.name;
         if (typeof name !== 'string') {
             socket.emit('join_error', {
                 message: 'Invalid room name'
@@ -72,8 +74,9 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         context.currentRoomId = roomManager.joinRoomById(socket, user, roomId);
     });
 
-    socket.on('join_room', ({ roomId }: { roomId: unknown }) => {
-        if (typeof roomId !== 'string') {
+    socket.on('join_room', (data?: { roomId?: unknown } | null) => {
+        const roomId = data?.roomId;
+        if (typeof roomId !== 'string' || !roomId) {
             socket.emit('join_error', {
                 message: 'Invalid room'
             });
@@ -95,14 +98,21 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         if (check !== null) context.currentRoomId = check;
     });
 
-    socket.on('join_room_code', ({ code }: { code: unknown }) => {
-        if (typeof code !== 'string') {
+    socket.on('join_room_code', (data?: { code?: unknown } | null) => {
+        const code = data?.code;
+        if (typeof code !== 'string' || !/^[A-Z0-9]{6}$/.test(code)) {
             socket.emit('join_error', {
                 message: 'Invalid room code'
             });
             return null;
         }
-        leaveCurrentRoom(roomManager.getRoomByCode(code)?.getRoomId());
+        const room = roomManager.getRoomByCode(code);
+        if (!room) {
+            socket.emit('join_error', { message: 'Room not found' });
+            return;
+        }
+
+        leaveCurrentRoom(room.getRoomId());
         const temp = roomManager.joinRoomByCode(socket, user, code);
         if (temp !== null) context.currentRoomId = temp;
     });

@@ -100,6 +100,10 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
             setError('enterRoomCode');
             return;
         }
+        if (!/^[A-Z0-9]{6}$/.test(code)) {
+            setError('Invalid room code');
+            return;
+        }
 
         setLoading(true);
         setError('');
