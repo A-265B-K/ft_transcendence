@@ -12,8 +12,24 @@ Run from `frontend/`:
 | `npm run build`        | Builds the frontend for production. |
 | `npm run format:check` | Checks code formatting.             |
 
-Game art and sound files are provided through the `frontend/src/assets`
-submodule. Initialize it with `git submodule update --init frontend/src/assets`.
+There is no configured test script or test framework.
+
+## Docker development
+
+The frontend Dockerfile uses `node:26.7.0-alpine`, installs the lockfile with
+`npm ci`, changes to `/workspace/app`, and starts Vite on all interfaces. The
+repository development compose file mounts the local frontend source at
+`/workspace/app` and health-checks `http://127.0.0.1:5173/`.
+
+From the repository root:
+
+```bash
+docker compose -f docker-compose-dev.yaml up --build frontend backend nginx_dev
+```
+
+The Vite proxy forwards `/api`, `/verify-email`, and `/setup-2fa` to
+`https://backend:3000`. The frontend uses relative URLs, so proxy and
+reverse-proxy routing must preserve both HTTP and Socket.IO traffic.
 
 ## TypeScript and lint conventions
 

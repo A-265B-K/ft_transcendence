@@ -12,11 +12,16 @@ import { registerEmailVerificationRoutes } from './server/emailVerification.js';
 import { registerPageRoutes } from './server/pages.js';
 import { registerSystemRoutes } from './server/system.js';
 import { registerSocketHandlers } from './server/sockets.js';
+import { readFileSync } from 'node:fs';
 import rateLimit from '@fastify/rate-limit';
 
 const fastify = Fastify({
     logger: true,
-    trustProxy: (address, hop) => hop === 1
+    trustProxy: (address, hop) => hop === 1,
+    https: {
+        key: readFileSync('/ssl/backend_tls_key'),
+        cert: readFileSync('/ssl/backend_tls_cert')
+    }
 });
 
 await fastify.register(rateLimit, {
