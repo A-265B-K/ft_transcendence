@@ -5,6 +5,7 @@ import LogIn from './pages/Login';
 import GameMenu from './pages/GameMenu';
 import Disconnected from './pages/Disconnected';
 import { useState, useEffect, useRef, startTransition } from 'react';
+import { useTranslation } from 'react-i18next';
 import { type JoinedPayload } from './types/game';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -44,6 +45,7 @@ export default function App() {
 
 function AppContent() {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const path = useLocation().pathname;
     const inGame = Boolean(matchPath('/game', path));
     const inRoom =
@@ -206,7 +208,7 @@ function AppContent() {
     }
 
     if (loading) {
-        return <div>Checking session...</div>;
+        return <div>{t('checkingSession')}</div>;
     }
 
     return (
@@ -347,7 +349,7 @@ function AppContent() {
                 path="/game"
                 element={
                     restoringGame ? (
-                        <div>Reconnecting to game...</div>
+                        <div>{t('reconnectingToGame')}</div>
                     ) : user && joinedData ? (
                         <GameCanvas joinedData={joinedData} />
                     ) : (
