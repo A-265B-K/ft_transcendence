@@ -194,6 +194,9 @@ export const fr = {
         move: 'Se déplacer',
         castleAttack: 'Attaquer le château',
         weaponAttack: 'Attaquer avec une arme',
-        waitingToRespawn: 'En attente de ta réapparition...'
+        waitingToRespawn: 'En attente de ta réapparition...',
+
+        desktopRequired: 'Ordinateur requis',
+        mobileNotSupported: 'Ce jeu n’est actuellement pas disponible sur les appareils mobiles. Veuillez ouvrir le jeu sur un ordinateur de bureau ou un ordinateur portable.',
     }
 };

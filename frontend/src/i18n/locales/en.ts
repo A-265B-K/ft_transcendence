@@ -182,6 +182,9 @@ export const en = {
         move: 'Move',
         castleAttack: 'Castle attack',
         weaponAttack: 'Weapon attack',
-        waitingToRespawn: 'Waiting to respawn..'
+        waitingToRespawn: 'Waiting to respawn..',
+
+        desktopRequired: 'Desktop Required',
+        mobileNotSupported: 'This game is currently not supported on mobile devices. Please open the game on a desktop or laptop.',
     }
 };

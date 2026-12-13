@@ -131,8 +131,8 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
     }
 
     return (
-        <div className="grid min-h-screen place-items-center bg-linear-to-b from-[#10212a] to-[#081016] px-4 py-8 text-[#f4f7fb]">
-            <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#081016]/80 p-6 text-center shadow-2xl backdrop-blur-md sm:p-8">
+        <div className="flex min-h-dvh w-full items-center justify-center bg-linear-to-b from-[#10212a] to-[#081016] px-4 py-8 text-[#f4f7fb]">
+            <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#081016]/80 p-5 text-center shadow-2xl backdrop-blur-md sm:p-8">
                 <h2 className="mb-2 text-2xl font-bold">{t('joinRoom')}</h2>
 
                 <p className="mb-6 text-white/60">{t('gameLobby')}</p>
