@@ -4,14 +4,13 @@
 
 Run from `frontend/`:
 
-| Command | Description |
-| --- | --- |
-| `npm ci` | Install dependencies. |
-| `npm run dev` | Starts the Vite development server. |
-| `npm run typecheck` | Checks TypeScript types. |
-| `npm run build` | Builds the frontend for production. |
-| `npm run format:check` | Checks code formatting. |
-
+| Command                | Description                         |
+| ---------------------- | ----------------------------------- |
+| `npm ci`               | Install dependencies.               |
+| `npm run dev`          | Starts the Vite development server. |
+| `npm run typecheck`    | Checks TypeScript types.            |
+| `npm run build`        | Builds the frontend for production. |
+| `npm run format:check` | Checks code formatting.             |
 
 Game art and sound files are provided through the `frontend/src/assets`
 submodule. Initialize it with `git submodule update --init frontend/src/assets`.
