@@ -30,7 +30,7 @@ docker compose -f docker-compose-dev.yaml up --build frontend backend nginx_dev
 ```
 
 The Vite proxy forwards `/api`, `/verify-email`, and `/setup-2fa` to
-`http://backend:3000`. The frontend uses relative URLs, so proxy and
+`https://backend:3000`. The frontend uses relative URLs, so proxy and
 reverse-proxy routing must preserve both HTTP and Socket.IO traffic.
 
 ## TypeScript and lint conventions

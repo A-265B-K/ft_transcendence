@@ -21,7 +21,7 @@ services:
         - database
         - secrets
       healthcheck:
-        test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/ping"]
+        test: ["CMD-SHELL", "wget --no-check-certificate -q -O /dev/null https://127.0.0.1:3000/api/ping"]
         interval: 1s
         timeout: 3s
         retries: 10

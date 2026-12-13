@@ -372,7 +372,7 @@ configuration is present.
 
 The frontend uses relative `fetch` URLs, so the browser talks to the same
 origin. The Vite development proxy sends `/api`, `/verify-email`, and
-`/setup-2fa` to `http://backend:3000`. Authenticated requests that need the
+`/setup-2fa` to `https://backend:3000`. Authenticated requests that need the
 session cookie use `credentials: 'include'`; the frontend does not manage bearer
 tokens.
 
@@ -437,7 +437,7 @@ No frontend environment variables are read. There are no `VITE_*`,
 `import.meta.env`, or `process.env` references under `frontend/src`, and no
 `.env` file is tracked in `frontend/`.
 
-The development backend target is hard-coded as `http://backend:3000` in
+The development backend target is hard-coded as `https://backend:3000` in
 `vite.config.ts`. This is a Docker/service-network setting, not a configurable
 frontend environment variable.
 

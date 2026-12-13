@@ -10,17 +10,17 @@ export default defineConfig({
 
         proxy: {
             '/api': {
-                target: 'http://backend:3000',
+                target: 'https://backend:3000',
                 changeOrigin: true
             },
 
             '/verify-email': {
-                target: 'http://backend:3000',
+                target: 'https://backend:3000',
                 changeOrigin: true
             },
 
             '/setup-2fa': {
-                target: 'http://backend:3000',
+                target: 'https://backend:3000',
                 changeOrigin: true
             }
         }
