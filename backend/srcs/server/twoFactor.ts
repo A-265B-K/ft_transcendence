@@ -105,8 +105,8 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
                 });
             }
 
-            const { password } = request.body;
-            if (!password) {
+            const { password } = request.body ?? {};
+            if (typeof password !== 'string' || !password) {
                 return reply.code(400).send({
                     ok: false,
                     message: 'Password is required'
@@ -183,10 +183,14 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
                 });
             }
 
-            const result = await confirm2FASetup(
-                user.email,
-                request.body.token
-            );
+            const token = request.body?.token;
+            if (typeof token !== 'string' || !/^[0-9]{6}$/.test(token)) {
+                return reply
+                    .code(400)
+                    .send({ ok: false, message: 'Enter a six-digit code' });
+            }
+
+            const result = await confirm2FASetup(user.email, token);
             return reply
                 .code(result.ok ? 200 : (result.statusCode ?? 500))
                 .send(result);
@@ -241,8 +245,8 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
                 });
             }
 
-            const { password } = request.body;
-            if (!password) {
+            const { password } = request.body ?? {};
+            if (typeof password !== 'string' || !password) {
                 return reply.code(400).send({
                     ok: false,
                     message: 'Password is required'
@@ -308,7 +312,12 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             const temporary_auth_hash = createHash('sha256')
                 .update(temporary_auth)
                 .digest('hex');
-            const { token } = request.body;
+            const token = request.body?.token;
+            if (typeof token !== 'string' || !/^[0-9]{6}$/.test(token)) {
+                return reply
+                    .code(400)
+                    .send({ ok: false, message: 'Enter a six-digit code' });
+            }
             const user =
                 await getCurrentUserByTemporary2FA(temporary_auth_hash);
             if (!user) {

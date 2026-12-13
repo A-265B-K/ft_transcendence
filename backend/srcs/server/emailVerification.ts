@@ -7,7 +7,7 @@ import {
 import { insertSessionById } from '../security/repository/sessionRepository.js';
 
 type VerifyEmailQuery = {
-    token: string;
+    token?: string;
 };
 
 export function registerEmailVerificationRoutes(fastify: FastifyInstance) {
@@ -15,12 +15,19 @@ export function registerEmailVerificationRoutes(fastify: FastifyInstance) {
         '/verify-email',
         async (request, reply) => {
             const { token } = request.query;
+            reply.header('Referrer-Policy', 'no-referrer');
 
             if (!token) {
                 return reply.code(400).send({
                     message: 'Missing token'
                 });
             }
+            if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) {
+                return reply.code(400).send({
+                    message: 'Invalid or expired verification token'
+                });
+            }
+
             try {
                 const verification_token_hash = createHash('sha256')
                     .update(token)

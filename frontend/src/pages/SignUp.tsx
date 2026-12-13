@@ -1,3 +1,5 @@
+import { validatePassword } from '../validation/validatePassword';
+import { isValidEmail } from '../validation/validateEmail';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SignupProps } from './signUpProps';
@@ -26,8 +28,19 @@ export default function Signup({ onBack }: SignupProps) {
             return;
         }
 
+        if (!isValidEmail(email.trim())) {
+            setStatus('Enter a valid email address.');
+            return;
+        }
+
         if (password !== confirmPassword) {
             setStatus(t('passwordsDoNotMatch'));
+            return;
+        }
+
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            setStatus(passwordError);
             return;
         }
 

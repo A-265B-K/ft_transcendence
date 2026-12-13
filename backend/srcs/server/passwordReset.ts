@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { passwordResetRequest } from '../security/auth/passwordReset.js';
+import { isValidEmail } from '../security/auth/validateEmail.js';
 import { validatePassword } from '../security/auth/validatePassword.js';
 import { getCurrentUser } from '../security/session/session.js';
 import {
@@ -23,7 +24,21 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
     fastify.post<{ Body: resetPasswordRequestBody }>(
         '/api/auth/password-reset/request',
         async (request, reply) => {
-            let email = request.body?.email?.trim();
+            const suppliedEmail = request.body?.email;
+            let email: string | undefined;
+            if (suppliedEmail !== undefined) {
+                const normalizedEmail =
+                    typeof suppliedEmail === 'string'
+                        ? suppliedEmail.trim()
+                        : suppliedEmail;
+                if (!isValidEmail(normalizedEmail)) {
+                    return reply.code(400).send({
+                        ok: false,
+                        message: 'Invalid email address'
+                    });
+                }
+                email = normalizedEmail;
+            }
 
             if (!email) {
                 const sessionId = request.cookies.session_id;
@@ -66,13 +81,22 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
     fastify.post<{ Body: resetPasswordBody }>(
         '/api/auth/password-reset',
         async (request, reply) => {
-            const { token, password } = request.body;
+            const { token, password } = request.body ?? {};
 
-            if (!token || !password) {
+            if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) {
                 return reply.code(400).send({
-                    message: 'Missing token'
+                    message: 'Invalid or expired verification token'
                 });
             }
+            if (typeof password !== 'string') {
+                return reply.code(400).send({ message: 'Invalid password' });
+            }
+
+            const passwordError = validatePassword(password);
+            if (passwordError) {
+                return reply.code(400).send({ message: passwordError });
+            }
+
             const password_reset_token_hash = createHash('sha256')
                 .update(token)
                 .digest('hex');
@@ -83,15 +107,6 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
                 return reply.code(400).send({
                     message: 'Invalid or expired verification token'
                 });
-            }
-
-            if (typeof password != 'string') {
-                return reply.code(400).send({ message: 'Invalid password' });
-            }
-
-            const passwordError = validatePassword(password);
-            if (passwordError) {
-                return reply.code(400).send({ message: passwordError });
             }
 
             const passwordHash = await bcrypt.hash(password, 12);

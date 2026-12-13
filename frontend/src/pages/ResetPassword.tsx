@@ -1,3 +1,4 @@
+import { validatePassword } from '../validation/validatePassword';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -25,11 +26,17 @@ export default function ResetPassword({ onBack }: ResetPasswordProps) {
             return;
         }
 
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            setStatus(passwordError);
+            return;
+        }
+
         const params = new URLSearchParams(window.location.search);
 
         const token = params.get('token');
 
-        if (!token) {
+        if (!token || !/^[a-f0-9]{64}$/.test(token)) {
             setStatus(t('invalidResetToken'));
             return;
         }

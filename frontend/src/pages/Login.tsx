@@ -1,3 +1,4 @@
+import { isValidEmail } from '../validation/validateEmail';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +22,11 @@ export default function LogIn({
 
         if (!email.trim() || !password.trim()) {
             setStatus(t('fillAllFields'));
+            return;
+        }
+
+        if (!isValidEmail(email.trim())) {
+            setStatus('Enter a valid email address.');
             return;
         }
 

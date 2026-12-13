@@ -4,10 +4,13 @@ import { registerUser } from '../security/auth/registration.js';
 import { SignInUser } from '../security/auth/signin.js';
 import { getCurrentUser } from '../security/session/session.js';
 import { deleteSessionById } from '../security/repository/sessionRepository.js';
+import { isValidEmail } from '../security/auth/validateEmail.js';
 import { rateLimitKey } from './rateLimit.js';
 
 type RegisterBody = {
     username: string;
+    acceptedPrivacy: boolean;
+    acceptedTerms: boolean;
     email: string;
     password: string;
 };
@@ -45,7 +48,43 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             }
         },
         async (request, reply) => {
-            const result = await registerUser(request.body);
+            const {
+                username,
+                email,
+                password,
+                acceptedPrivacy,
+                acceptedTerms
+            } = request.body ?? {};
+
+            if (
+                typeof username !== 'string' ||
+                !username.trim() ||
+                typeof password !== 'string' ||
+                !password
+            ) {
+                return reply.code(400).send({ message: 'Missing fields' });
+            }
+            const normalizedEmail =
+                typeof email === 'string' ? email.trim() : email;
+            if (!isValidEmail(normalizedEmail)) {
+                return reply
+                    .code(400)
+                    .send({ message: 'Invalid email address' });
+            }
+            if (acceptedPrivacy !== true || acceptedTerms !== true) {
+                return reply.code(400).send({
+                    message:
+                        acceptedPrivacy !== true
+                            ? 'You must accept the privacy policy'
+                            : 'You must accept the terms of service'
+                });
+            }
+
+            const result = await registerUser({
+                username: username.trim(),
+                email: normalizedEmail,
+                password
+            });
 
             return reply.code(result.statusCode).send({
                 message: result.message,
@@ -81,7 +120,22 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             }
         },
         async (request, reply) => {
-            const result = await SignInUser(request.body);
+            const { email, password } = request.body ?? {};
+            const normalizedEmail =
+                typeof email === 'string' ? email.trim() : email;
+            if (!isValidEmail(normalizedEmail)) {
+                return reply
+                    .code(400)
+                    .send({ message: 'Invalid email address' });
+            }
+            if (typeof password !== 'string' || !password.trim()) {
+                return reply.code(400).send({ message: 'Missing fields' });
+            }
+
+            const result = await SignInUser({
+                email: normalizedEmail,
+                password
+            });
 
             // Log the authentication result
             if (!result.ok) {
