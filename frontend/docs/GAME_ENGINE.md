@@ -1,56 +1,112 @@
 # PixiJS Game Engine
 
-## Initialization
+## Structure and initialization
 
-`GameCanvas` creates `new Game()` and calls
-`game.start(container, joinedData, socket)`. `Game.start()`:
+The React `GameCanvas` owns a `Game` instance through a ref. `Game` is the
+imperative boundary around PixiJS: it creates the `Application`, loads game
+textures and sounds, constructs `GameScene`, registers the frame callback, and
+exposes methods used by React's socket handlers.
 
-1. initializes `Application` with window resizing and device-pixel density;
-2. appends `app.canvas` to the supplied React `div`;
-3. awaits `loadGameTextures()`;
-4. creates `GameScene`;
-5. adds `scene.world` to the stage and registers the ticker callback.
+`Game.start(container, joinedData, socket)` initializes Pixi with
+`resizeTo: container`, `autoDensity`, and the device-pixel ratio. It appends the
+resulting canvas to the container, loads textures with `loadGameTextures`,
+registers sound effects with `loadSounds`, constructs the scene, adds
+`scene.world` to the stage, and starts the ticker. `Game.destroy()` removes the
+ticker callback, destroys keyboard listeners and audio resources, clears
+projectiles, and destroys the Pixi application.
 
-`Game.destroy()` removes the ticker, destroys input listeners, clears boulders,
-and destroys the Pixi application.
+## Frame update
 
-## Frame loop
+For each Pixi ticker callback, `Game`:
 
-The ticker updates weapon animation and remote hit timers before calling
-`GameScene.update()`. The scene updates predicted local movement, emits
-`player_move` only when movement changes, updates the camera and background,
-renders visible map tiles, updates catapults, and advances boulders.
+1. advances local and remote weapon animation and remote hit-flash timers;
+2. calls `GameScene.update()` with current input, screen size, and elapsed
+   seconds.
 
-## World and projection
+`GameScene.update()` applies local input movement, emits movement state when the
+local player moves or stops, updates footsteps, follows the player with the
+camera, positions the tiled background, updates visible map tiles, advances
+catapult animation/interpolation, and updates projectile sprites.
 
-The logical map is calculated based on the amount of players. `isoX` and `isoY`
-project grid coordinates using 64x32 tiles. `GameMap` uses a fixed pool of 3,500
-sprites and hides sprites outside the current camera view. Server
-`resourceSpawns` become wood or iron map cells; other cells are grass.
+## World, map, and projection
 
-## Entities
+The backend-provided `JoinedPayload.map` supplies map width/height, resource
+spawns, castle zones, and obstacles. `GameScene` builds tree and rock obstacle
+sprites, players, castles, and a `GameMap`. The map starts as grass and overlays
+the server-provided wood/iron resource spawns.
 
-- `Player`: local input, movement, direction, inventory, armor, sprite
-  animation, and equipped weapon.
-- `RemotePlayer`: server-positioned player sprite, directional animation,
-  weapon, and hit flash.
-- `Castle`: level texture (1–4), health bar, label, and destroyed state.
-- `Catapult`: interpolated movement, health bar, directional idle/moving/firing
-  textures, firing flash, and timed broken fade.
-- `Weapon`: shared texture/sprite base. Sword and axe swing; dagger and spear
-  stab. Weapon textures are configured once by `GameScene`.
+The camera smoothly follows the local player, clamps its offset to map bounds,
+and moves the world container. World objects use grid-coordinate sums for depth
+ordering. The map is client-rendered from the `JoinedPayload`; updates such as
+resource collection/spawn arrive through Socket.IO and change the visible map
+state.
 
-## Controls and actions
+## Entities and animation
 
-`Input` maps W/A/S/D to movement, F to `player_attack`, and R to `castleattack`.
-`GameScene.requestattack()` waits for the server ack `{ ok: boolean }` before
-playing the local weapon animation. Castle and catapult projectiles are visual
-interpolations only; hit resolution is not implemented in the frontend.
+- **`Player`** stores the local grid position, movement direction, inventory,
+  equipped weapon, and spectator state. It chooses directional two-frame walking
+  textures and updates its isometric sprite position.
+- **`RemotePlayer`** renders other players at positions received from
+  `player_move`; it selects a facing/walking animation from the received
+  position delta and toggles to a standing texture when movement stops.
+- **`Castle`** displays one of four level textures, a health bar, and a level or
+  destroyed label. Its level and health display are updated from server events.
+- **`Catapult`** displays directional idle/moving/firing textures and a health
+  bar. It interpolates between received positions for 250 ms, shows firing for
+  450 ms, and fades a broken visual over 700 ms.
+- **Weapons** share a base class and use four configured textures to animate
+  attacks. Sword, axe, dagger, and spear are selected by weapon type.
+- **Boulders/projectiles** are Pixi sprites moved between the start and target
+  coordinates over the event-provided duration, with a visual arc.
 
-## React overlay
+## Input and movement synchronization
 
-`GameCanvas` overlays React UI over the Pixi canvas. A 32 ms interval reads
-inventory, castle pointer, and castle-proximity snapshots. Socket handlers
-update HP, castle health/level, armor, opponents, spectating, and end-game
-state. The Escape key pauses the ticker; leaving destroys the engine and
-disconnects the shared socket.
+`Input` attaches `keydown`, `keyup`, and `blur` listeners to `window`, and
+removes them when `Game.destroy()` calls `Input.destroy()`.
+
+| Input   | Effect                                                                                                |
+| ------- | ----------------------------------------------------------------------------------------------------- |
+| W/A/S/D | Move the local player                                                                                 |
+| Space   | Request `player_attack`; play the local weapon animation only when its acknowledgement has `ok: true` |
+| R       | Emit `castleattack`                                                                                   |
+
+`Player.update()` advances local movement immediately on the client (local
+movement prediction). `GameScene` emits `player_move` while movement is changing
+and emits a stop update when input ends. A received `player_move` matching the
+local socket ID calls `correctLocalPlayer`; other players are updated from their
+received positions.
+
+## React HUD and interaction
+
+`GameCanvas` reads an engine snapshot every 32 ms for resource inventory, castle
+direction, and distance-based UI proximity. It separately updates HUD state from
+socket events for player HP, opponents, armor, castle state, spectating, attack
+readiness, and game completion.
+
+The React overlay includes the HP bar and status icons, castle direction
+pointer, resource inventory, fullscreen control, pause menu, death/spectating
+message, and end-game screen. The forge is shown when the player is within seven
+grid units of their own castle and the castle is alive. The engine provides
+proximity checks; healing-range UI uses a ten-unit radius.
+
+Forge actions emit Socket.IO requests. The UI displays affordability and
+castle-level gates, while responses/events supply updated inventory, weapon,
+armor, catapult, or castle presentation. Castle upgrade, armor, and catapult
+purchase code has acknowledgement handling; attack/castle mechanics are
+otherwise driven by server events.
+
+The pause control stops the Pixi ticker and pauses audio. Resuming restarts
+both. `Escape` opens the pause menu; the menu also handles Escape to resume.
+Fullscreen is managed with the browser Fullscreen API.
+
+## Audio and assets
+
+`loadSounds` registers audio URLs discovered below the assets sound directory.
+`AudioManager` plays background music and sound effects; positional effects
+attenuate by grid distance from the local player. Pausing pauses active audio,
+and game destruction stops/disposes its audio state.
+
+`src/assets` is a Git submodule. `assetUrls.ts` discovers imported files with
+Vite's `import.meta.glob`; missing image URLs are warned about and texture
+loading falls back to `Texture.WHITE`. Initialize the assets submodule when
+working with the actual game art and sound files.
