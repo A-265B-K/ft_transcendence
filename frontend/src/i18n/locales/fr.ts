@@ -20,6 +20,11 @@ export const fr = {
         playerInventory: 'Inventaire du joueur',
 
         connectionLost: 'Connexion perdue',
+        checkingSession: 'Vérification de la session...',
+        reconnectingToGame: 'Reconnexion à la partie...',
+        reconnectingToRoom: 'Reconnexion au salon...',
+        roomUnavailable: 'Le salon n’est plus disponible.',
+        openGameMenu: 'Ouvrir le menu du jeu',
         disconnectedSeverDown:
             'La connexion a été interrompue. Le serveur est peut-être indisponible ou ta connexion est trop lente.\nTentative de reconnexion...',
 

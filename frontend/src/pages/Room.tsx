@@ -150,7 +150,7 @@ export default function Room({ joinedData, onStartGame }: RoomProps) {
         return (
             <div className="grid min-h-screen place-items-center bg-linear-to-b from-[#10212a] to-[#081016] text-[#f4f7fb]">
                 <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#081016]/80 p-8 text-center shadow-2xl backdrop-blur-md">
-                    <p className="text-white/60">Reconnecting to room...</p>
+                    <p className="text-white/60">{t('reconnectingToRoom')}</p>
                 </div>
             </div>
         );
@@ -161,7 +161,7 @@ export default function Room({ joinedData, onStartGame }: RoomProps) {
             <div className="grid min-h-screen place-items-center bg-linear-to-b from-[#10212a] to-[#081016] text-[#f4f7fb]">
                 <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#081016]/80 p-8 text-center shadow-2xl backdrop-blur-md">
                     <p className="text-red-300">
-                        {error || 'Room is no longer available.'}
+                        {error || t('roomUnavailable')}
                     </p>
 
                     <button

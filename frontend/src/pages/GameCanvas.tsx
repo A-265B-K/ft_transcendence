@@ -636,7 +636,7 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
                         type="button"
                         onClick={pauseGame}
                         className="rounded-xl border border-white/15 bg-[#0a1016]/75 px-4 py-2 text-sm font-bold text-white shadow-lg backdrop-blur-xl transition hover:bg-white/10"
-                        aria-label="Open game menu"
+                        aria-label={t('openGameMenu')}
                     >
                         ☰ {t('menu')}
                     </button>

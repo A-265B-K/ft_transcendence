@@ -20,6 +20,11 @@ export const nl = {
         playerInventory: 'Inventaris van de speler',
 
         connectionLost: 'Verbinding verbroken',
+        checkingSession: 'Sessie controleren...',
+        reconnectingToGame: 'Opnieuw verbinden met het spel...',
+        reconnectingToRoom: 'Opnieuw verbinden met de kamer...',
+        roomUnavailable: 'De kamer is niet meer beschikbaar.',
+        openGameMenu: 'Spelmenu openen',
         disconnectedSeverDown:
             'De verbinding is verbroken omdat de server mogelijk offline is gegaan of je verbinding een te hoge latentie heeft.\nOpnieuw verbinding maken...',
 
@@ -40,6 +45,7 @@ export const nl = {
         shareCode: 'Deel de code met je vrienden',
         roomName: 'Naam van de kamer',
         roomCode: 'Kamercode',
+        invitationCode: 'Uitnodigingscode',
         copied: 'Gekopieerd!',
         copyCode: 'Code kopiëren',
         players: 'spelers',
@@ -76,6 +82,7 @@ export const nl = {
         signIn: 'Inloggen',
         signInContinue: 'Log in om verder te spelen.',
         email: 'E-mail',
+        enterEmail: 'Voer eerst je e-mailadres in.',
         password: 'Wachtwoord',
         forgotYourPassword: 'Wachtwoord vergeten?',
         signInButton: 'Inloggen',
@@ -95,16 +102,27 @@ export const nl = {
         resetPassword: 'Wachtwoord opnieuw instellen',
         enterNewPassword: 'Voer hieronder je nieuwe wachtwoord in.',
         newPassword: 'Nieuw wachtwoord',
-        confirmNewPassword: 'Nieuw wachtwoord bevestigen',
-        resetting: 'Resetten...',
-        passwordsDoNotMatch: 'Wachtwoorden komen niet overeen.',
+        confirmNewPassword: 'Bevestig nieuw wachtwoord',
+        resetting: 'Bezig met opnieuw instellen...',
+        passwordsDoNotMatch: 'De wachtwoorden komen niet overeen.',
+        'Password must be at least 8 characters':
+            'Het wachtwoord moet minimaal 8 tekens bevatten.',
+        'Password must contain an uppercase letter':
+            'Het wachtwoord moet een hoofdletter bevatten.',
+        'Password must contain a lowercase letter':
+            'Het wachtwoord moet een kleine letter bevatten.',
+        'Password must contain a number':
+            'Het wachtwoord moet een cijfer bevatten.',
+        'Password must contain a special character':
+            'Het wachtwoord moet een speciaal teken bevatten.',
         invalidResetToken:
-            'Ongeldige of ontbrekende token voor het opnieuw instellen van je wachtwoord.',
+            'De link voor het opnieuw instellen van je wachtwoord is ongeldig of ontbreekt.',
         passwordResetFailed:
             'Het opnieuw instellen van het wachtwoord is mislukt.',
-        passwordResetSuccessful: 'Wachtwoord succesvol opnieuw ingesteld.',
-        backendError: 'Kan de backend niet bereiken.',
-        backToMainMenu: 'Terug naar hoofdmenu',
+        passwordResetSuccessful:
+            'Het wachtwoord is succesvol opnieuw ingesteld.',
+        backendError: 'Kan geen verbinding maken met de server.',
+        backToMainMenu: 'Terug naar het hoofdmenu',
 
         acceptPrivacyPolicy: 'Je moet het privacybeleid accepteren.',
         acceptTerms: 'Je moet de servicevoorwaarden accepteren.',
