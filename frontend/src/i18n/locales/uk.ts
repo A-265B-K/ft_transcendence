@@ -187,6 +187,10 @@ export const uk = {
         move: 'Рух',
         castleAttack: 'Атака замком',
         weaponAttack: 'Атака зброєю',
-        waitingToRespawn: 'Очікування відродження...'
+        waitingToRespawn: 'Очікування відродження...',
+
+        desktopRequired: 'Потрібен комп’ютер',
+        mobileNotSupported:
+            'Ця гра наразі не підтримується на мобільних пристроях. Відкрийте гру на комп’ютері або ноутбуці.'
     }
 };

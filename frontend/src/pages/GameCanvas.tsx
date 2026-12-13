@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import type { WeaponType } from '../game/entities/weapons/weapon';
 import { imageUrl } from '../game/assets/assetUrls';
 import Endgame from './Endgame';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 const healingIcon = imageUrl('castleboons/healing.png');
 const shieldIcon = imageUrl('castleboons/shield.png');
@@ -22,6 +23,8 @@ const CASTLE_HEAL_RADIUS = 10;
 export default function GameCanvas({ joinedData }: GameCanvasProps) {
     const { t } = useTranslation();
     const [isFullscreen, setIsFullscreen] = useState(false);
+
+    const isMobile = useIsMobile();
 
     const fullscreenContainer = useRef<HTMLDivElement>(null);
     const gameContainer = useRef<HTMLDivElement>(null);
@@ -137,7 +140,12 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
     }
 
     useEffect(() => {
-        if (!joinedData || !gameContainer.current || winner !== undefined)
+        if (
+            !joinedData ||
+            !gameContainer.current ||
+            winner !== undefined ||
+            isMobile
+        )
             return;
 
         console.log('Starting game with:', joinedData);
@@ -507,7 +515,7 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             gameRef.current = null;
             game.destroy();
         };
-    }, [joinedData, winner]);
+    }, [joinedData, winner, isMobile]);
 
     useEffect(() => {
         function handleEscape(event: KeyboardEvent) {
@@ -537,6 +545,32 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
     if (winner !== undefined) {
         return <Endgame winner={joinedData.player.userId === winner} />;
     }
+
+    if (isMobile) {
+        return (
+            <div className="flex h-screen w-screen items-center justify-center bg-[#0a1016] p-6 text-center text-white">
+                <div className="max-w-md">
+                    <div className="mb-4 text-5xl">🖥️</div>
+
+                    <h1 className="mb-3 text-2xl font-bold">
+                        {t('desktopRequired')}
+                    </h1>
+
+                    <p className="mb-6 text-white/60">
+                        {t('mobileNotSupported')}
+                    </p>
+
+                    <button
+                        onClick={handleLeave}
+                        className="rounded-xl bg-red-500 px-6 py-3 font-bold hover:bg-red-600"
+                    >
+                        {t('leaveGame')}
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div
             ref={fullscreenContainer}

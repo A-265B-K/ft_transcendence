@@ -193,6 +193,10 @@ export const nl = {
         move: 'Bewegen',
         castleAttack: 'Kasteel aanval',
         weaponAttack: 'Wapenaanval',
-        waitingToRespawn: 'Wachten op respawn..'
+        waitingToRespawn: 'Wachten op respawn..',
+
+        desktopRequired: 'Desktop vereist',
+        mobileNotSupported:
+            'Deze game wordt momenteel niet ondersteund op mobiele apparaten. Open de game op een desktop of laptop.'
     }
 };

@@ -196,6 +196,10 @@ export const ru = {
         castleAttack: 'Атака замком',
         weaponAttack: 'Атака оружием',
         waitingToRespawn: 'Ожидание возрождения...',
-        castleStats: 'Уровень замка {{level}} · {{hp}} HP'
+        castleStats: 'Уровень замка {{level}} · {{hp}} HP',
+
+        desktopRequired: 'Требуется компьютер',
+        mobileNotSupported:
+            'Эта игра пока не поддерживается на мобильных устройствах. Откройте игру на компьютере или ноутбуке.'
     }
 };
