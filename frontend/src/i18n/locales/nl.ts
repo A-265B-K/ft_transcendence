@@ -196,6 +196,7 @@ export const nl = {
         waitingToRespawn: 'Wachten op respawn..',
 
         desktopRequired: 'Desktop vereist',
-        mobileNotSupported: 'Deze game wordt momenteel niet ondersteund op mobiele apparaten. Open de game op een desktop of laptop.',
+        mobileNotSupported:
+            'Deze game wordt momenteel niet ondersteund op mobiele apparaten. Open de game op een desktop of laptop.'
     }
 };

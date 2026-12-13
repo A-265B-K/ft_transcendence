@@ -185,6 +185,7 @@ export const en = {
         waitingToRespawn: 'Waiting to respawn..',
 
         desktopRequired: 'Desktop Required',
-        mobileNotSupported: 'This game is currently not supported on mobile devices. Please open the game on a desktop or laptop.',
+        mobileNotSupported:
+            'This game is currently not supported on mobile devices. Please open the game on a desktop or laptop.'
     }
 };

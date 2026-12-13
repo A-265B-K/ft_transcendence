@@ -197,6 +197,7 @@ export const fr = {
         waitingToRespawn: 'En attente de ta réapparition...',
 
         desktopRequired: 'Ordinateur requis',
-        mobileNotSupported: 'Ce jeu n’est actuellement pas disponible sur les appareils mobiles. Veuillez ouvrir le jeu sur un ordinateur de bureau ou un ordinateur portable.',
+        mobileNotSupported:
+            'Ce jeu n’est actuellement pas disponible sur les appareils mobiles. Veuillez ouvrir le jeu sur un ordinateur de bureau ou un ordinateur portable.'
     }
 };

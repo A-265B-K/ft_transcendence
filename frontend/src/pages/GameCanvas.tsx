@@ -140,7 +140,12 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
     }
 
     useEffect(() => {
-        if (!joinedData || !gameContainer.current || winner !== undefined || isMobile)
+        if (
+            !joinedData ||
+            !gameContainer.current ||
+            winner !== undefined ||
+            isMobile
+        )
             return;
 
         console.log('Starting game with:', joinedData);
