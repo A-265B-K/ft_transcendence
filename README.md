@@ -94,7 +94,7 @@ vsoulas: I used AI to generate a security roadmap, which I used to guide my impl
 | Member | Role(s) | Responsibilities |
 | --- | --- | --- |
 | alkuijte | [Role(s), e.g. PO, PM, Tech Lead, Developer] | [Brief description of responsibilities] |
-| eklymova | [Role(s)] | [Brief description of responsibilities] |
+| eklymova | PO | [Initiated the project team, brought the team members together, coordinated project planning, helped define project goals and scope, and facilitated task distribution and team communication. ] |
 | dbank | [Role(s)] | [Brief description of responsibilities] |
 | vsoulas | [Developer] | [Focused on application security, including HashiCorp Vault integration, secure bootstrap scripts, and WAF configuration] |
 
@@ -305,7 +305,7 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 - Frontend pages for settings and two-factor authentication
 - Scaling the map size to the amount of players
 - Frontend documentation
-- Challenges: [A challenge that was overcome and how]
+- Challenges: [Rendering multiple players, castles, health bars and inventory required keeping the visual state consistent with updates received from the server. Another challenge was implementing spectator mode, where eliminated players had to continue receiving and displaying updates from an ongoing match. I also had to handle different screen sizes and fullscreen resizing without breaking the game layout.]
 
 ### dbank
 - The Docker setup, the Makefile and the CI pipeline
