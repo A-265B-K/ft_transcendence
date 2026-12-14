@@ -131,8 +131,8 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
     }
 
     return (
-        <div className="flex min-h-dvh w-full items-center justify-center bg-linear-to-b from-[#10212a] to-[#081016] px-4 py-8 text-[#f4f7fb]">
-            <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#081016]/80 p-5 text-center shadow-2xl backdrop-blur-md sm:p-8">
+        <div className="grid min-h-dvh w-full min-w-0 overflow-x-hidden place-items-center bg-gradient-to-b from-[#10212a] to-[#081016] px-4 text-[#f4f7fb]">
+            <div className="my-auto w-full min-w-0 max-w-xl rounded-3xl border border-white/10 bg-[#081016]/80 p-5 text-center shadow-2xl backdrop-blur-md sm:p-4">
                 <h2 className="mb-2 text-2xl font-bold">{t('joinRoom')}</h2>
 
                 <p className="mb-6 text-white/60">{t('gameLobby')}</p>
@@ -143,7 +143,7 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
                     </div>
                 )}
 
-                <div className="grid gap-3">
+                <div className="grid min-w-0 gap-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-lg font-bold">
                             {t('availableRooms')}
@@ -211,7 +211,7 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
                         </div>
                     )}
 
-                    <div className="flex gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
                         <input
                             type="text"
                             value={roomCode}
@@ -228,7 +228,7 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
                             type="button"
                             onClick={joinWithCode}
                             disabled={loading}
-                            className="shrink-0 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold transition hover:bg-white/10 disabled:opacity-50"
+                            className="w-full min-w-0 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-bold transition hover:bg-white/10 disabled:opacity-50 sm:w-auto sm:text-base"
                         >
                             {t('join')}
                         </button>
