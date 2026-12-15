@@ -2,9 +2,31 @@
 
 Both Compose stacks run HashiCorp Vault 1.20.4 with file storage in the
 `vault_data` volume, mounted at `/vault/data`. The Vault API and UI are
-available at `http://127.0.0.1:8200` on the host. Services reach Vault at
-`http://vault:8200` on the Compose secrets network. TLS is disabled for this
-local deployment. [Vault configuration](config/vault.hcl)
+available at `https://127.0.0.1:8200` on the host. Services reach Vault at
+`https://vault:8200` on the Compose secrets network. The [Vault listener](config/vault.hcl)
+uses a local certificate valid for vault, localhost and 127.0.0.1.
+
+## Local HTTPS
+
+Install OpenSSL on the host. The Make targets for initialization and startup
+run [ensure-tls.sh](../scripts/vault_scripts/ensure-tls.sh) before starting Vault.
+For direct Compose use, first run `bash scripts/vault_scripts/ensure-tls.sh`.
+The script creates a private directory at `vault/tls` and discards the CA
+signing key after issuing the server certificate. Only Vault mounts the server
+key. The backend trusts the public CA via `NODE_EXTRA_CA_CERTS`, and the Vault
+CLI in Vault and backups uses `VAULT_CACERT`.
+
+For an existing installation, run `make down` followed by `make prod` or
+`make dev`. This preserves Vault data. To verify the listener from the host,
+run `curl --cacert vault/tls/ca.crt https://127.0.0.1:8200/v1/sys/health`.
+For browser access, trust only the public `vault/tls/ca.crt` in your local
+browser profile.
+
+The server certificate lasts 365 days. Check its expiration using
+`openssl x509 -in vault/tls/server.crt -noout -enddate`. Before expiry, stop
+the stack with `make down`, move `vault/tls` to a private location outside the
+repository, then start the stack again. This generates a new CA and certificate.
+Replace the old CA in any host clients that trusted it.
 
 ## Bootstrap and access
 

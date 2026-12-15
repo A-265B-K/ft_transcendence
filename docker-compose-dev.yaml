@@ -20,7 +20,10 @@ services:
         dockerfile: ../backend/Dockerfile
       volumes:
         - ./backend:/workspace/app
+        - ./vault/tls/ca.crt:/run/vault-ca.crt:ro
       environment:
+        VAULT_ADDR: https://vault:8200
+        NODE_EXTRA_CA_CERTS: /run/vault-ca.crt
         HOSTNAME: ${HOSTNAME:?HOSTNAME is not set}
       depends_on:
         vault:
@@ -144,11 +147,13 @@ services:
       build: ./backups
       restart: unless-stopped
       environment:
-        VAULT_ADDR: http://vault:8200
+        VAULT_ADDR: https://vault:8200
+        VAULT_CACERT: /run/vault-ca.crt
         BACKUPS_VAULT_TOKEN_FILE: /run/secrets/backups_vault_token
       secrets:
         - backups_vault_token
       volumes:
+        - ./vault/tls/ca.crt:/run/vault-ca.crt:ro
         - ./backups/backups:/app/backups
       depends_on:
         postgres:
@@ -183,17 +188,21 @@ services:
       ports:
         - "127.0.0.1:8200:8200"
       environment:
-        VAULT_ADDR: http://127.0.0.1:8200
+        VAULT_CACERT: /run/vault-ca.crt
+        VAULT_ADDR: https://127.0.0.1:8200
       networks:
         - secrets
       volumes:
         - vault_data:/vault/data
+        - ./vault/tls/ca.crt:/run/vault-ca.crt:ro
+        - ./vault/tls/server.crt:/run/vault-server.crt:ro
+        - ./vault/tls/server.key:/run/vault-server.key:ro
         - ./vault/config/vault.hcl:/vault/config/vault.hcl:ro
       healthcheck:
         test:
           [
             "CMD-SHELL",
-            "wget -q -O /dev/null 'http://127.0.0.1:8200/v1/sys/health?sealedcode=200&uninitcode=200'"
+            "vault status >/dev/null || test $$? -eq 2"
           ]
         interval: 5s
         timeout: 3s

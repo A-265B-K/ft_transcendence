@@ -110,6 +110,7 @@ require_file ./vault/config/vault.hcl
 # Start Vault
 # ------------------------------------------------------------
 
+bash ./scripts/vault_scripts/ensure-tls.sh
 log "Starting Vault..."
 if ! docker compose \
 	-f "$COMPOSE_FILE_DEV" \

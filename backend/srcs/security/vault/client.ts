@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-const vaultAddress = process.env.VAULT_ADDR ?? 'http://vault:8200';
+const vaultAddress = process.env.VAULT_ADDR ?? 'https://vault:8200';
+
 const vaultTokenFile =
     process.env.BACKEND_VAULT_TOKEN_FILE ??
     process.env.VAULT_TOKEN_FILE ??
@@ -26,6 +27,7 @@ export type PostgresCredentials = {
 
 export async function getPostgresCredentials(): Promise<PostgresCredentials> {
     const response = await fetch(`${vaultAddress}/v1/app/data/postgres-app`, {
+        redirect: 'error',
         headers: {
             'X-Vault-Token': vaultToken
         }
@@ -73,6 +75,7 @@ export type EmailCredentials = {
 
 export async function getEmailCredentials(): Promise<EmailCredentials> {
     const response = await fetch(`${vaultAddress}/v1/app/data/email`, {
+        redirect: 'error',
         headers: {
             'X-Vault-Token': vaultToken
         }

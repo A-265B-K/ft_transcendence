@@ -28,6 +28,7 @@ vault_is_sealed() {
 	grep -Eq '"sealed"[[:space:]]*:[[:space:]]*true' <<< "$status"
 }
 
+bash ./scripts/vault_scripts/ensure-tls.sh
 log "Starting Vault..."
 
 docker compose \
@@ -39,11 +40,7 @@ log "Waiting for Vault..."
 VAULT_READY="false"
 
 for _ in $(seq 1 30); do
-	if docker exec "$VAULT_CONTAINER" \
-		wget -q -O /dev/null \
-		"http://127.0.0.1:8200/v1/sys/health?sealedcode=200&uninitcode=200" \
-		2>/dev/null
-	then
+	if [[ "$(docker inspect --format '{{.State.Health.Status}}' "$VAULT_CONTAINER")" == healthy ]]; then
 		VAULT_READY="true"
 		break
 	fi
