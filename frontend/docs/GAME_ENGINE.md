@@ -107,5 +107,5 @@ attenuate by grid distance from the local player. Pausing pauses active audio,
 and game destruction stops/disposes its audio state.
 
 `assetUrls.ts` uses Vite's `import.meta.glob` to discover files in `src/assets`.
-If an image URL is missing, the texture loader logs a warning and falls back
-to `Texture.WHITE`.
+If an image URL is missing, the texture loader logs a warning and falls back to
+`Texture.WHITE`.
