@@ -141,10 +141,20 @@ PostgreSQL stores user accounts, sessions, and completed games. We chose it beca
 - A backup container that backs up the database, Prometheus and Grafana volumes
 
 ### Justification
-- **React & Fastify:** React manages account screens and lobbies. Fastify handles HTTP routes for accounts, sessions, and game status. [Why these frameworks were picked over others]
-- **PixiJS:** [Why PixiJS was chosen for rendering the game]
-- **Socket.IO:** [Why Socket.IO was chosen over plain WebSockets]
-- [Any other major technical choices and why they were made]
+
+- **React & Fastify:** React was chosen over frameworks such as Angular and Vue because its component-based architecture makes it easy to build reusable UI elements and manage complex application state. Its flexibility also allowed us to integrate PixiJS into the game interface. Fastify was chosen over alternatives such as Express because it offers better performance through a lightweight architecture, built-in schema-based validation, and a plugin system that makes backend services easier to organize.
+
+- **PixiJS:** PixiJS was chosen over alternatives such as Phaser and HTML5 Canvas because it provides low-level control over 2D rendering while using WebGL for hardware-accelerated graphics. This gave us the flexibility to build our own game mechanics, rendering system, camera, and multiplayer visuals without relying on a full game engine. Compared with using Canvas directly, PixiJS also provides a more convenient API for managing large numbers of visual objects.
+
+- **Socket.IO:** Socket.IO was chosen over plain WebSockets because it provides features such as automatic reconnection, event-based communication, room management, and broadcasting. These features simplify real-time multiplayer communication and reduce the amount of infrastructure we need to implement ourselves.
+
+- **PostgreSQL:** PostgreSQL was chosen over NoSQL databases such as MongoDB because our application contains structured relational data, including users, sessions, and game-related records. Its relational model, transactions, and data integrity constraints make it suitable for managing this information consistently.
+
+- **TypeScript:** TypeScript was chosen over plain JavaScript because static typing helps catch errors during development, improves code navigation and autocomplete, and makes collaboration easier across a team working on a shared codebase.
+
+- **Docker & Docker Compose:** Docker was chosen over running services directly on individual machines because containers provide consistent environments across development and deployment. Docker Compose simplifies managing multiple services, including the frontend, backend, and database.
+
+- **Nginx:** Nginx was chosen over exposing each service separately because it provides a single entry point, reverse proxying, and centralized routing. It also integrates with our security configuration and helps manage incoming traffic.
 
 ## Database Schema
 
