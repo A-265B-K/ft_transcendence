@@ -38,6 +38,7 @@ export class Castle {
         if (this.level >= 4) return false;
 
         this.setlevel(this.level + 1);
+        this.health = CASTLE_MAX_HP;
         return true;
     }
     getposition(): Vec2 {
