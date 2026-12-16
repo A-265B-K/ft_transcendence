@@ -106,7 +106,6 @@ Fullscreen is managed with the browser Fullscreen API.
 attenuate by grid distance from the local player. Pausing pauses active audio,
 and game destruction stops/disposes its audio state.
 
-`src/assets` is a Git submodule. `assetUrls.ts` discovers imported files with
-Vite's `import.meta.glob`; missing image URLs are warned about and texture
-loading falls back to `Texture.WHITE`. Initialize the assets submodule when
-working with the actual game art and sound files.
+`assetUrls.ts` uses Vite's `import.meta.glob` to discover files in `src/assets`.
+If an image URL is missing, the texture loader logs a warning and falls back
+to `Texture.WHITE`.

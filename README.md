@@ -62,7 +62,7 @@ Other useful commands:
 | `make reinit` | Removes everything and runs the bootstrap again |
 | `make fclean` | Removes all containers, images and volumes |
 
-The game textures and sounds live in a separate private repository that is included as a git submodule (````frontend/src/assets````). The game will still launch without them, but it won't look or sound like much.
+The repository includes the game textures and sounds in [frontend/src/assets](frontend/src/assets).
 
 More details on the setup can be found in [scripts/README.md](scripts/README.md), [vault/README.md](vault/README.md), [nginx/waf/README.md](nginx/waf/README.md) and [backend/srcs/security/README.md](backend/srcs/security/README.md).
 

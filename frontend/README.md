@@ -40,7 +40,7 @@ src/
 └── types/game.ts           # Shared room, player, map, and game payload types
 ```
 
-`src/assets` is a Git submodule used by the game asset URL and texture loaders.
+The game loads textures and sounds from `src/assets`.
 
 ## Routes and important components
 
