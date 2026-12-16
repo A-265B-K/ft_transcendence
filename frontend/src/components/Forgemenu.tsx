@@ -58,6 +58,9 @@ export function Forgemenu({
         inventory.wood >= upgradeCost.wood &&
         inventory.iron >= upgradeCost.iron;
     const canAffordCatapult = inventory.wood >= 50 && inventory.iron >= 50;
+    const validTargets = opponents.filter(
+        (player) => (player.castleHp ?? 0) > 0
+    );
 
     function craftweapon(weapon: WeaponType) {
         type craftresult =
@@ -261,7 +264,7 @@ export function Forgemenu({
                                 {t('chooseTarget')}
                             </h2>
                             <div className="mt-3 flex flex-col gap-2">
-                                {opponents.map((player) => (
+                                {validTargets.map((player) => (
                                     <button
                                         key={player.userId}
                                         type="button"
