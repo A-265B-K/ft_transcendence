@@ -2,6 +2,7 @@ import { connectSocket } from '../socket';
 import { useState } from 'react';
 import type { JoinedPayload } from '../types/game';
 import { t } from 'i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
 
 type CreateRoomProps = {
     onBack: () => void;
@@ -37,8 +38,8 @@ export default function CreateRoom({ onBack, onCreated }: CreateRoomProps) {
             onCreated(data);
         });
 
-        socket.once('join_error', ({ message }: { message: string }) => {
-            setError(message);
+        socket.once('join_error', (payload: { code?: string }) => {
+            setError(translateServerMessage(payload, 'roomCreateFailed'));
             setLoading(false);
         });
 
@@ -56,7 +57,7 @@ export default function CreateRoom({ onBack, onCreated }: CreateRoomProps) {
 
                 {error && (
                     <div className="mb-4 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">
-                        {t(error)}
+                        {t(error, { defaultValue: error })}
                     </div>
                 )}
 

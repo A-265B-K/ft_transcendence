@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { getCurrentUserByTemporary2FA } from '../security/session/session.js';
 
 export function registerPageRoutes(fastify: FastifyInstance) {
-    fastify.get('/setup-2fa', async (request, reply) => {
-        return reply.sendFile('setup-2fa.html');
+    fastify.get('/setup-2fa', async (_request, reply) => {
+        return reply.redirect('/settings/2fa');
     });
 
     fastify.get('/verify-2fa', async (request, reply) => {

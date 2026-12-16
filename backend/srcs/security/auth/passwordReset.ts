@@ -2,6 +2,10 @@ import { insertUserPasswordVerification } from '../repository/userRepository.js'
 import { randomBytes, createHash } from 'node:crypto';
 import { getEmailCredentials } from '../vault/client.js';
 import nodemailer from 'nodemailer';
+import {
+    getEmailTranslations,
+    getSupportedLanguage
+} from './emailTemplates.js';
 
 const emailCredentials = await getEmailCredentials();
 
@@ -13,12 +17,12 @@ export const emailTransporter = nodemailer.createTransport({
     }
 });
 
-export async function passwordResetRequest(email: string) {
+export async function passwordResetRequest(email: string, language?: unknown) {
     if (!email) {
         return {
             ok: false,
             statusCode: 400,
-            message: 'Missing fields'
+            code: 'missingFields'
         };
     }
     const password_verification_token = randomBytes(32).toString('hex');
@@ -32,23 +36,25 @@ export async function passwordResetRequest(email: string) {
     );
 
     const baseUrl = process.env.HOSTNAME;
-    const verificationUrl = `https://${baseUrl}:8443/reset-password?token=${password_verification_token}`;
+    const supportedLanguage = getSupportedLanguage(language);
+    const emailText = getEmailTranslations(supportedLanguage);
+    const verificationUrl = `https://${baseUrl}:8443/reset-password?token=${password_verification_token}&language=${supportedLanguage}`;
 
     try {
         await emailTransporter.verify();
         await emailTransporter.sendMail({
             from: emailCredentials.username,
             to: email,
-            subject: 'Reset your password',
+            subject: emailText.resetSubject,
 
             html: `
-			<h2>Hi!</h2>
+			<h2>${emailText.resetHeading}</h2>
 
-			<p>Here is a link to reset your password.</p>
+			<p>${emailText.resetInstructions}</p>
 
 			<p>
 				<a href="${verificationUrl}">
-					Reset password
+					${emailText.resetLink}
 				</a>
 			</p>
 		`
@@ -57,15 +63,14 @@ export async function passwordResetRequest(email: string) {
         return {
             ok: true,
             statusCode: 200,
-            message:
-                'If that email exists, a password reset link has been sent.'
+            code: 'passwordResetEmailSent'
         };
     } catch (err) {
         console.error('Failed to send email:', err);
         return {
             ok: false,
             statusCode: 500,
-            message: 'Could not send password reset email'
+            code: 'passwordResetEmailFailed'
         };
     }
 }

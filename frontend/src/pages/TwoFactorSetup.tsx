@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
 
 export default function TwoFactorSetup() {
     const navigate = useNavigate();
@@ -37,7 +38,9 @@ export default function TwoFactorSetup() {
             const data = await response.json();
 
             if (!response.ok || !data.ok) {
-                setMessage(data.message ?? t('twoFactorVerificationFailed'));
+                setMessage(
+                    translateServerMessage(data, 'twoFactorVerificationFailed')
+                );
                 return;
             }
 

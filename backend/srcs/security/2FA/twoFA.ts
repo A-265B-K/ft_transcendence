@@ -31,7 +31,7 @@ export async function enableUser2FA(email: string) {
         return {
             ok: false,
             statusCode: 500,
-            message: '2FA setup failed'
+            code: 'twoFactorSetupFailed'
         };
     }
 }
@@ -50,7 +50,7 @@ export async function disableUser2FA(email: string) {
         return {
             ok: false,
             statusCode: 500,
-            message: '2FA disable failed'
+            code: 'twoFactorDisableFailed'
         };
     }
 }
@@ -63,7 +63,7 @@ export async function confirm2FASetup(email: string, token: string) {
             return {
                 ok: false,
                 statusCode: 400,
-                message: '2FA setup has not been started'
+                code: 'twoFactorSetupNotStarted'
             };
         }
 
@@ -76,7 +76,7 @@ export async function confirm2FASetup(email: string, token: string) {
             return {
                 ok: false,
                 statusCode: 400,
-                message: 'Invalid code'
+                code: 'invalidTwoFactorCode'
             };
         }
 
@@ -84,7 +84,7 @@ export async function confirm2FASetup(email: string, token: string) {
 
         return {
             ok: true,
-            message: '2FA enabled'
+            code: 'twoFactorEnabled'
         };
     } catch (error) {
         console.error('[2FA.confirm] failed:', error);
@@ -92,7 +92,7 @@ export async function confirm2FASetup(email: string, token: string) {
         return {
             ok: false,
             statusCode: 500,
-            message: '2FA confirmation failed'
+            code: 'twoFactorConfirmationFailed'
         };
     }
 }
@@ -105,7 +105,7 @@ export async function verify2FALogin(email: string, token: string) {
             return {
                 ok: false,
                 statusCode: 400,
-                message: '2FA is not enabled'
+                code: 'twoFactorNotEnabled'
             };
         }
         const result = await verify({
@@ -117,13 +117,13 @@ export async function verify2FALogin(email: string, token: string) {
             return {
                 ok: false,
                 statusCode: 401,
-                message: 'Invalid code'
+                code: 'invalidTwoFactorCode'
             };
         }
         return {
             ok: true,
             statusCode: 200,
-            message: '2FA verified'
+            code: 'twoFactorVerified'
         };
     } catch (error) {
         console.error('[2FA.login] failed:', error);
@@ -131,7 +131,7 @@ export async function verify2FALogin(email: string, token: string) {
         return {
             ok: false,
             statusCode: 500,
-            message: '2FA verification failed'
+            code: 'twoFactorVerificationFailed'
         };
     }
 }
@@ -144,7 +144,7 @@ export async function get2FAstatus(email: string) {
             return {
                 ok: false,
                 statusCode: 400,
-                message: 'User not found'
+                code: 'userNotFound'
             };
         }
         return {
@@ -163,7 +163,7 @@ export async function get2FAstatus(email: string) {
         return {
             ok: false,
             statusCode: 500,
-            message: '2FA status lookup failed'
+            code: 'twoFactorStatusFailed'
         };
     }
 }

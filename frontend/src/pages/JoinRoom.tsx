@@ -2,6 +2,7 @@ import { connectSocket } from '../socket';
 import { useEffect, useState } from 'react';
 import type { JoinedPayload } from '../types/game';
 import { t } from 'i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
 
 type LobbyRoom = {
     roomId: string;
@@ -33,8 +34,8 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
             setRooms(roomList);
         });
 
-        socket.once('join_error', ({ message }: { message: string }) => {
-            setError(message);
+        socket.once('join_error', (payload: { code?: string }) => {
+            setError(translateServerMessage(payload, 'roomJoinFailed'));
         });
 
         socket.emit('get_rooms');
@@ -49,8 +50,8 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
             setRooms(roomList);
         };
 
-        const handleJoinError = ({ message }: { message: string }) => {
-            setError(message);
+        const handleJoinError = (payload: { code?: string }) => {
+            setError(translateServerMessage(payload, 'roomJoinFailed'));
         };
 
         socket.on('rooms_list', handleRoomsList);
@@ -81,8 +82,8 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
             onJoined(data);
         });
 
-        socket.once('join_error', ({ message }: { message: string }) => {
-            setError(message);
+        socket.once('join_error', (payload: { code?: string }) => {
+            setError(translateServerMessage(payload, 'roomJoinFailed'));
             setLoading(false);
         });
 
@@ -100,8 +101,9 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
             setError('enterRoomCode');
             return;
         }
+
         if (!/^[A-Z0-9]{6}$/.test(code)) {
-            setError('Invalid room code');
+            setError('invalidRoomCode');
             return;
         }
 
@@ -116,9 +118,9 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
             onJoined(data);
         };
 
-        const handleJoinError = ({ message }: { message: string }) => {
+        const handleJoinError = (payload: { code?: string }) => {
             socket.off('joined', handleJoined);
-            setError(message);
+            setError(translateServerMessage(payload, 'roomJoinFailed'));
             setLoading(false);
         };
 
@@ -139,7 +141,7 @@ export default function JoinRoom({ onBack, onJoined }: JoinRoomProps) {
 
                 {error && (
                     <div className="mb-4 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300 break-words">
-                        {t(error)}
+                        {t(error, { defaultValue: error })}
                     </div>
                 )}
 

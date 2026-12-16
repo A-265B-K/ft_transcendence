@@ -167,20 +167,11 @@ export class Catapult {
             this.update(this.position);
         }
     }
-    private findnewtarget() {
-        for (const target of this.othertargets) {
-            if (target.isAlive() && !target.getCastle().isDestroyed()) {
-                this.target = target.getCastle();
-                this.replanPath();
-                return;
-            }
-        }
-        return;
-    }
+
     private attack() {
         if (!this.target || Date.now() < this.nextAttackAt) return;
         if (this.target.isDestroyed()) {
-            this.findnewtarget();
+            this.takedamage(CATAPULT_MAX_HP);
             return;
         }
 

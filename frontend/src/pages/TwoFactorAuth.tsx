@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
 import { type TwoFactorAuthProps } from './TwoFactorAuthProps';
 
 export default function TwoFactorAuth({ onLoginSuccess }: TwoFactorAuthProps) {
@@ -46,7 +47,9 @@ export default function TwoFactorAuth({ onLoginSuccess }: TwoFactorAuthProps) {
                     onLoginSuccess(sessionData.user);
                 }, 1000);
             } else {
-                setMessage(data.message ?? t('twoFactorVerificationFailed'));
+                setMessage(
+                    translateServerMessage(data, 'twoFactorVerificationFailed')
+                );
             }
         } catch {
             setMessage(t('backendError'));

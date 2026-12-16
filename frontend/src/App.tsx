@@ -14,6 +14,8 @@ import Settings from './pages/Settings';
 import TwoFactorAuth from './pages/TwoFactorAuth';
 import TwoFactorSettings from './pages/TwoFactorSettings';
 import TwoFactorSetup from './pages/TwoFactorSetup';
+import EmailVerification from './pages/EmailVerification';
+import LegalDocument from './pages/LegalDocument';
 
 import { connectSocket, disconnectSocket, getSocket } from './socket';
 import {
@@ -107,8 +109,8 @@ function AppContent() {
             setRestoringGame(false);
         };
 
-        const handleJoinError = ({ message }: { message: string }) => {
-            console.error('Could not restore game:', message);
+        const handleJoinError = ({ code }: { code?: string }) => {
+            console.error('Could not restore game:', code);
 
             localStorage.removeItem('gameRoomId');
 
@@ -276,6 +278,16 @@ function AppContent() {
                         }}
                     />
                 }
+            />
+
+            <Route path="/email-verification" element={<EmailVerification />} />
+            <Route
+                path="/privacy"
+                element={<LegalDocument documentKey="privacyDocument" />}
+            />
+            <Route
+                path="/terms"
+                element={<LegalDocument documentKey="termsDocument" />}
             />
 
             <Route

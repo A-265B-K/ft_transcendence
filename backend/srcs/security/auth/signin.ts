@@ -19,7 +19,7 @@ type singinPayload = {
 type SignInSuccess = {
     ok: true;
     statusCode: 200;
-    message: 'Login successful';
+    code: 'loginSuccessful';
     requireTwoFactor: false;
     session_id: string;
     user: {
@@ -32,7 +32,7 @@ type SignInSuccess = {
 type SignIn2FARequired = {
     ok: true;
     statusCode: 200;
-    message: '2FA required';
+    code: 'twoFactorRequired';
     requireTwoFactor: true;
     temporary_auth: string;
     user: {
@@ -45,7 +45,7 @@ type SignIn2FARequired = {
 type SignInFailure = {
     ok: false;
     statusCode: number;
-    message: string;
+    code: string;
 };
 
 type SignInResult = SignInSuccess | SignIn2FARequired | SignInFailure;
@@ -58,7 +58,7 @@ export async function SignInUser(
         return {
             ok: false,
             statusCode: 400,
-            message: 'Missing fields'
+            code: 'missingFields'
         };
     }
     try {
@@ -67,7 +67,7 @@ export async function SignInUser(
             return {
                 ok: false,
                 statusCode: 401,
-                message: 'Invalid email or password'
+                code: 'invalidCredentials'
             };
         }
         const validPassword = await bcrypt.compare(
@@ -79,7 +79,7 @@ export async function SignInUser(
             return {
                 ok: false,
                 statusCode: 401,
-                message: 'Invalid email or password'
+                code: 'invalidCredentials'
             };
         }
         const loginAllowed = await resetFailedLoginAttempts(user.id);
@@ -87,14 +87,14 @@ export async function SignInUser(
             return {
                 ok: false,
                 statusCode: 401,
-                message: 'Invalid email or password'
+                code: 'invalidCredentials'
             };
         }
         if (!user.email_verified) {
             return {
                 ok: false,
                 statusCode: 401,
-                message: 'Please verify your email address'
+                code: 'emailNotVerified'
             };
         }
         if (user.enabled_2fa) {
@@ -107,7 +107,7 @@ export async function SignInUser(
             return {
                 ok: true,
                 statusCode: 200,
-                message: '2FA required',
+                code: 'twoFactorRequired',
                 requireTwoFactor: true,
                 temporary_auth,
                 user: {
@@ -126,7 +126,7 @@ export async function SignInUser(
         return {
             ok: true,
             statusCode: 200,
-            message: 'Login successful',
+            code: 'loginSuccessful',
             requireTwoFactor: false,
             session_id,
             user: {
@@ -140,7 +140,7 @@ export async function SignInUser(
         return {
             ok: false,
             statusCode: 500,
-            message: 'Database access failed'
+            code: 'databaseAccessFailed'
         };
     }
 }

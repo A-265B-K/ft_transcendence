@@ -41,7 +41,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
         if (!session_id) {
             return reply.code(401).send({
                 ok: false,
-                message: 'Not logged in'
+                code: 'notLoggedIn'
             });
         }
 
@@ -52,7 +52,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
         if (!user) {
             return reply.code(401).send({
                 ok: false,
-                message: 'Invalid session'
+                code: 'invalidSession'
             });
         }
 
@@ -90,7 +90,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!session_id) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Not logged in'
+                    code: 'notLoggedIn'
                 });
             }
 
@@ -101,7 +101,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!currentUser) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Invalid session'
+                    code: 'invalidSession'
                 });
             }
 
@@ -109,7 +109,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (typeof password !== 'string' || !password) {
                 return reply.code(400).send({
                     ok: false,
-                    message: 'Password is required'
+                    code: 'passwordRequired'
                 });
             }
 
@@ -120,14 +120,14 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             ) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Invalid password'
+                    code: 'invalidPassword'
                 });
             }
 
             if (user.enabled_2fa) {
                 return reply.code(409).send({
                     ok: false,
-                    message: '2FA is already enabled'
+                    code: 'twoFactorAlreadyEnabled'
                 });
             }
 
@@ -168,7 +168,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!session_id) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Not logged in'
+                    code: 'notLoggedIn'
                 });
             }
 
@@ -179,7 +179,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!user) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Invalid session'
+                    code: 'invalidSession'
                 });
             }
 
@@ -187,7 +187,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (typeof token !== 'string' || !/^[0-9]{6}$/.test(token)) {
                 return reply
                     .code(400)
-                    .send({ ok: false, message: 'Enter a six-digit code' });
+                    .send({ ok: false, code: 'invalidTwoFactorCode' });
             }
 
             const result = await confirm2FASetup(user.email, token);
@@ -228,7 +228,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!session_id) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Not logged in'
+                    code: 'notLoggedIn'
                 });
             }
 
@@ -241,7 +241,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!user) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Invalid session'
+                    code: 'invalidSession'
                 });
             }
 
@@ -249,7 +249,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (typeof password !== 'string' || !password) {
                 return reply.code(400).send({
                     ok: false,
-                    message: 'Password is required'
+                    code: 'passwordRequired'
                 });
             }
 
@@ -263,7 +263,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             ) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Invalid password'
+                    code: 'invalidPassword'
                 });
             }
 
@@ -305,7 +305,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!temporary_auth) {
                 return reply.code(401).send({
                     ok: false,
-                    message: '2FA authentication expired'
+                    code: 'twoFactorAuthenticationExpired'
                 });
             }
 
@@ -316,14 +316,14 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (typeof token !== 'string' || !/^[0-9]{6}$/.test(token)) {
                 return reply
                     .code(400)
-                    .send({ ok: false, message: 'Enter a six-digit code' });
+                    .send({ ok: false, code: 'invalidTwoFactorCode' });
             }
             const user =
                 await getCurrentUserByTemporary2FA(temporary_auth_hash);
             if (!user) {
                 return reply.code(401).send({
                     ok: false,
-                    message: 'Invalid authentication state'
+                    code: 'invalidAuthenticationState'
                 });
             }
 
@@ -331,7 +331,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
             if (!result.ok) {
                 if (
                     result.statusCode === 401 &&
-                    result.message === 'Invalid code'
+                    result.code === 'invalidTwoFactorCode'
                 ) {
                     const attempts =
                         await recordFailedTemporary2FAAttempt(
@@ -358,15 +358,14 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
 
                         return reply.code(401).send({
                             ok: false,
-                            message:
-                                '2FA authentication expired. Please sign in again.'
+                            code: 'twoFactorAuthenticationExpired'
                         });
                     }
                 }
 
                 return reply.code(result.statusCode).send({
                     ok: false,
-                    message: result.message
+                    code: result.code
                 });
             }
 
@@ -389,7 +388,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
 
                 return reply.code(401).send({
                     ok: false,
-                    message: '2FA authentication expired. Please sign in again.'
+                    code: 'twoFactorAuthenticationExpired'
                 });
             }
 
@@ -410,7 +409,7 @@ export function registerTwoFactorRoutes(fastify: FastifyInstance) {
 
             return {
                 ok: true,
-                message: '2FA verified'
+                code: 'twoFactorVerified'
             };
         }
     );

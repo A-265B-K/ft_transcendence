@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
 
 export default function TwoFactorSettings() {
     const navigate = useNavigate();
@@ -21,7 +22,7 @@ export default function TwoFactorSettings() {
                 const data = await response.json();
 
                 if (!response.ok || !data.ok) {
-                    setMessage(data.message ?? t('backendError'));
+                    setMessage(translateServerMessage(data, 'backendError'));
                     return;
                 }
 
@@ -56,7 +57,9 @@ export default function TwoFactorSettings() {
             const data = await response.json();
 
             if (!response.ok || !data.ok) {
-                setMessage(data.message ?? t('twoFactorDisableFailed'));
+                setMessage(
+                    translateServerMessage(data, 'twoFactorDisableFailed')
+                );
                 return;
             }
 
@@ -92,7 +95,9 @@ export default function TwoFactorSettings() {
             const data = await response.json();
 
             if (!response.ok || !data.ok) {
-                setMessage(data.message ?? t('twoFactorSetupFailed'));
+                setMessage(
+                    translateServerMessage(data, 'twoFactorSetupFailed')
+                );
                 return;
             }
 

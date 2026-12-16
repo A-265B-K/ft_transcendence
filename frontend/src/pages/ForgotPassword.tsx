@@ -1,6 +1,8 @@
 import { isValidEmail } from '../validation/validateEmail';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { translateServerMessage } from '../i18n/serverMessage';
 import type { ForgotPasswordProps } from './forgotPasswordProps';
 
 export default function ForgotPassword({ onBack }: ForgotPasswordProps) {
@@ -20,7 +22,7 @@ export default function ForgotPassword({ onBack }: ForgotPasswordProps) {
         }
 
         if (!isValidEmail(email.trim())) {
-            setStatus('Enter a valid email address.');
+            setStatus(t('invalidEmailAddress'));
             return;
         }
 
@@ -34,20 +36,23 @@ export default function ForgotPassword({ onBack }: ForgotPasswordProps) {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    email: email.trim()
+                    email: email.trim(),
+                    language: i18n.resolvedLanguage ?? i18n.language
                 })
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                setStatus(data.message ?? t('passwordResetRequestFailed'));
+                setStatus(
+                    translateServerMessage(data, 'passwordResetRequestFailed')
+                );
                 return;
             }
 
             setSuccess(true);
 
-            setStatus(data.message ?? t('passwordResetEmailSent'));
+            setStatus(translateServerMessage(data, 'passwordResetEmailSent'));
         } catch {
             setStatus(t('backendError'));
         } finally {
