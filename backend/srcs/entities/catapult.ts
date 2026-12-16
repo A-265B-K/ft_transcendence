@@ -83,6 +83,9 @@ export class Catapult {
                 CATAPULT_ATTACK_RANGE
         );
     }
+    gettarget() {
+        return this.target;
+    }
 
     private pathfinder() {
         const nextPosition = this.path.shift();

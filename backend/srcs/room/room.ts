@@ -305,6 +305,12 @@ export class Room {
             for (const catapult of player.getcatapults()) {
                 catapult.takedamage(CATAPULT_MAX_HP);
             }
+            for (const otherplayer of this.players.values())
+                if (otherplayer != player) {
+                    for (const catapult of player.getcatapults())
+                        if (catapult.gettarget() === player.getCastle())
+                            catapult.takedamage(CATAPULT_MAX_HP);
+                }
         }
     }
 
