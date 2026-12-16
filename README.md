@@ -90,13 +90,15 @@ vsoulas: I used AI to generate a security roadmap, which I used to guide my impl
 
 alkuijte: used AI for writing unit tests, explaining TypeScript specific syntax and occassional debugging. Furthermore it assisted in the migration of the original JavaScript backend to TypeScript.
 
+dbank: I used AI to explain unfamiliar concepts during development, explaining typescript syntax and debugging.
+
 ## Team Information
 
 | Member | Role(s) | Responsibilities |
 | --- | --- | --- |
 | alkuijte | PM | Ensured the team got together at reasonable intervals, discussed how things were progressing & ensured that team members stayed involved with all the code by requiring code to be reviewed before being merged into main. |
 | eklymova | PO | Initiated the project team, brought the team members together, coordinated project planning, helped define project goals and scope, and facilitated task distribution and team communication. |
-| dbank | [Role(s)] | [Brief description of responsibilities] |
+| dbank | PL | Led the setup of Docker, CI and monitoring. Reviewed and merged pull requests and worked on combat, crafting and castle upgrades across the frontend and backend. |
 | vsoulas | [Developer] | Focused on application security, including HashiCorp Vault integration, secure bootstrap scripts, and WAF configuration |
 
 ## Project Management
@@ -329,7 +331,7 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 - Game start by the host, host handover, room cleanup and end of game detection
 - Storing completed games in the database
 - Splitting the backend into smaller files
-- Challenges: [A challenge that was overcome and how]
+- One challenge was showing active rooms and completed games on the same Grafana dashboard. The backend keeps rooms in memory, while PostgreSQL stores match results. I replaced our custom exporter with Telegraf and configured it to read the room count from `/stats` and the completed game count from the `monitoring.game_counts` view.
 
 ### vsoulas
 - The users table and database access in the backend
