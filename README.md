@@ -82,21 +82,22 @@ Extensive use was made of the TypeScript documentation, StackOverflow, documenta
 - [Prometheus documentation](https://prometheus.io/docs/)
 - [Grafana documentation](https://grafana.com/docs/grafana/latest/)
 - [i18next documentation](https://www.i18next.com/)
-- [Other articles or tutorials the team used]
 
-AI was used for occasional debugging, explaining and in the assistance of creating unit tests. No code was blindly copied.
+
+## AI usage
+
 vsoulas: I used AI to generate a security roadmap, which I used to guide my implementation and set milestones, including the migration of application secrets to HashiCorp Vault. I also used AI for code review and help with Bash syntax and sed regular expressions.
 
-[Any more specific parts of the project where AI was used, per team member]
+alkuijte: used AI for writing unit tests, explaining TypeScript specific syntax and occassional debugging. Furthermore it assisted in the migration of the original JavaScript backend to TypeScript.
 
 ## Team Information
 
 | Member | Role(s) | Responsibilities |
 | --- | --- | --- |
-| alkuijte | [Role(s), e.g. PO, PM, Tech Lead, Developer] | [Brief description of responsibilities] |
-| eklymova | PO | [Initiated the project team, brought the team members together, coordinated project planning, helped define project goals and scope, and facilitated task distribution and team communication. ] |
+| alkuijte | PM | Ensured the team got together at reasonable intervals, discussed how things were progressing & ensured that team members stayed involved with all the code by requiring code to be reviewed before being merged into main. |
+| eklymova | PO | Initiated the project team, brought the team members together, coordinated project planning, helped define project goals and scope, and facilitated task distribution and team communication. |
 | dbank | [Role(s)] | [Brief description of responsibilities] |
-| vsoulas | [Developer] | [Focused on application security, including HashiCorp Vault integration, secure bootstrap scripts, and WAF configuration] |
+| vsoulas | [Developer] | Focused on application security, including HashiCorp Vault integration, secure bootstrap scripts, and WAF configuration |
 
 ## Project Management
 During most of the project we had biweekly meetings. Partly online and partly in person. For communication in between meetings we either used a shared Slack channel, private Slack messages or GitHub issues. When an issue was raised on GitHub someone would be assigned to it. Once done a Pull Request was made. A minimum of one review done on the code. If no changes were requested it would get merged into the main branch. Task distribution mostly went according to desire. All of us had particular interests and none overlapped too much. Later on as parts of the project were finished or if features required tight integration these lines blurred a bit (eg, a feature requiring both code in the frontend & backend) but ultimately we didn't stray too far from what we originally set out to do.
@@ -107,7 +108,6 @@ Tools used:
 - **GitHub Issues & Pull Requests** for tasks and code review
 - **GitHub Actions** for CI
 - **Slack** for communication
-- [Any other tools, e.g. a board or shared documents]
 
 ## Technical Stack
 
@@ -292,7 +292,7 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 - The sound engine: music, positional sound, footsteps, gathering, hit and trebuchet sounds
 - Moving the assets to a submodule and making sure the game still runs when they are missing
 - Unit tests, CI updates and a `shell.nix` for local development
-- Challenges: [A challenge that was overcome and how]
+- Challenges: ensuring that catapult pathfinding adequately responds when another obstacle is in the way. This was achieved by using A* pathfinding that recomputed when a catapult got stuck.
 
 ### eklymova
 - Set up the React frontend and the connection to the backend
@@ -305,7 +305,7 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 - Frontend pages for settings and two-factor authentication
 - Scaling the map size to the amount of players
 - Frontend documentation
-- Challenges: [Rendering multiple players, castles, health bars and inventory required keeping the visual state consistent with updates received from the server. Another challenge was implementing spectator mode, where eliminated players had to continue receiving and displaying updates from an ongoing match. I also had to handle different screen sizes and fullscreen resizing without breaking the game layout.]
+- Challenges: Rendering multiple players, castles, health bars and inventory required keeping the visual state consistent with updates received from the server. Another challenge was implementing spectator mode, where eliminated players had to continue receiving and displaying updates from an ongoing match. I also had to handle different screen sizes and fullscreen resizing without breaking the game layout.
 
 ### dbank
 - The Docker setup, the Makefile and the CI pipeline
@@ -336,7 +336,7 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 
 ## Credits
 - flima was part of the team earlier in the project, but is no longer on it. His work covered map generation, server-authoritative movement, collisions, resources and the inventory.
-- [Credits for the textures, sounds and music]
+- Music was composed by Waterflame
 
 ## Known limitations
 
@@ -345,6 +345,3 @@ We picked these modules because we wanted to make a real-time multiplayer game, 
 - Password resets leave existing sessions active until they expire or are revoked by logout.
 - TOTP secrets are stored in plaintext in PostgreSQL. Access to the database or its backups can expose them.
 - The local Vault setup stores the root token and all five unseal keys together in `.vault_secrets`. Service tokens are renewed or replaced manually.
-
-## License
-[License, if any]
