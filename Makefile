@@ -40,4 +40,4 @@ cleanbackups:
 fclean:
 	@./scripts/makefile/fclean.sh
 
-re: fclean all
+re: fclean init

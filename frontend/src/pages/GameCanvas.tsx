@@ -200,8 +200,8 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
             }
         }
 
-        function handleJoinError({ message }: { message: string }) {
-            console.error('Join failed:', message);
+        function handleJoinError({ code }: { code?: string }) {
+            console.error('Join failed:', code);
         }
 
         function handlePlayerMove({
@@ -617,28 +617,28 @@ export default function GameCanvas({ joinedData }: GameCanvasProps) {
                                 !spectating && (
                                     <img
                                         src={healingIcon}
-                                        alt="Healing"
+                                        alt={t('healingStatus')}
                                         className="h-12 w-12 object-contain"
                                     />
                                 )}
                             {!spectating && armorActive && (
                                 <img
                                     src={shieldIcon}
-                                    alt="Armor"
+                                    alt={t('armorStatus')}
                                     className="h-12 w-12 object-contain"
                                 />
                             )}
                             {canattack && !spectating && (
                                 <img
                                     src={attackIcon}
-                                    alt="Attack ready (Space)"
+                                    alt={t('attackReadyStatus')}
                                     className="h-12 w-12 object-contain"
                                 />
                             )}
                             {boulderReady && (
                                 <img
                                     src={boulderIcon}
-                                    alt="boulder"
+                                    alt={t('boulderReadyStatus')}
                                     className="h-12 w-12 object-contain"
                                 />
                             )}

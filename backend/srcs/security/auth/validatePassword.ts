@@ -1,19 +1,16 @@
 export function validatePassword(password: string): string | null {
     if (new TextEncoder().encode(password).length > 72)
-        return 'Password must be at most 72 bytes';
+        return 'passwordTooLong';
 
-    if (password.length < 8) return 'Password must be at least 8 characters';
+    if (password.length < 8) return 'passwordTooShort';
 
-    if (!/[A-Z]/.test(password))
-        return 'Password must contain an uppercase letter';
+    if (!/[A-Z]/.test(password)) return 'passwordNeedsUppercase';
 
-    if (!/[a-z]/.test(password))
-        return 'Password must contain a lowercase letter';
+    if (!/[a-z]/.test(password)) return 'passwordNeedsLowercase';
 
-    if (!/[0-9]/.test(password)) return 'Password must contain a number';
+    if (!/[0-9]/.test(password)) return 'passwordNeedsNumber';
 
-    if (!/[^A-Za-z0-9]/.test(password))
-        return 'Password must contain a special character';
+    if (!/[^A-Za-z0-9]/.test(password)) return 'passwordNeedsSpecialCharacter';
 
     return null;
 }

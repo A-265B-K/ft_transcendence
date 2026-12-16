@@ -214,24 +214,24 @@ export class Room {
     }
 
     join(socket: Socket, user: SocketUser): string | null {
-        if (this.hasStarted()) return (joinerror('Game has started'), null);
+        if (this.hasStarted()) return (joinerror('gameAlreadyStarted'), null);
 
         this.RemovePreviousSession(user.id, socket);
 
         const existingplayer = this.getPlayerByUserId(user.id);
-        if (existingplayer) return (joinerror('Player already in room'), null);
+        if (existingplayer) return (joinerror('playerAlreadyInRoom'), null);
 
         if (this.getPlayerCount() >= ROOM_MAX_SIZE)
-            return (joinerror('Room is full'), null);
+            return (joinerror('roomFull'), null);
 
         const slot = this.findAvailableSlot(ROOM_MAX_SIZE);
-        if (slot === null) return (joinerror('No player slot available'), null);
+        if (slot === null) return (joinerror('noPlayerSlotAvailable'), null);
 
         const spawn = this.map.getSpawnPoint(slot);
         const castle = this.map.getCastle(slot);
         if (!spawn || !castle) {
             console.error(`No spawn point found for slot ${slot}`);
-            return (joinerror('No spawn point available'), null);
+            return (joinerror('noSpawnPointAvailable'), null);
         }
 
         const player = new Player(
@@ -270,9 +270,9 @@ export class Room {
 
         return this.roomId;
 
-        function joinerror(error: string) {
+        function joinerror(code: string) {
             socket.emit('join_error', {
-                message: error
+                code
             });
         }
     }

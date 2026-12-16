@@ -13,7 +13,8 @@ allows TLS 1.2 and 1.3.
 | --- | --- |
 | `/api/`, `/verify-email`, `/setup-2fa`, `/verify-2fa` | Fastify backend |
 | `/socket.io/` | Backend with WebSocket upgrades and HTTP long polling |
-| `/privacy`, `/terms`, `/legal.css`, and SPA routes | Static files and React frontend |
+| `/privacy`, `/terms`, and SPA routes | React frontend |
+| `/legal.css` | Static stylesheet |
 | `https://monitoring.localhost:8443` | Grafana |
 | `nginx_prod:3001/stub_status` | Internal NGINX exporter endpoint |
 

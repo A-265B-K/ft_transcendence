@@ -13,6 +13,7 @@ import {
 
 type resetPasswordRequestBody = {
     email?: string;
+    language?: string;
 };
 
 type resetPasswordBody = {
@@ -34,7 +35,7 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
                 if (!isValidEmail(normalizedEmail)) {
                     return reply.code(400).send({
                         ok: false,
-                        message: 'Invalid email address'
+                        code: 'invalidEmailAddress'
                     });
                 }
                 email = normalizedEmail;
@@ -45,7 +46,7 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
                 if (!sessionId) {
                     return reply.code(401).send({
                         ok: false,
-                        message: 'Not logged in'
+                        code: 'notLoggedIn'
                     });
                 }
 
@@ -56,7 +57,7 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
                 if (!user) {
                     return reply.code(401).send({
                         ok: false,
-                        message: 'Invalid session'
+                        code: 'invalidSession'
                     });
                 }
 
@@ -66,14 +67,17 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
             if (!email) {
                 return reply.code(400).send({
                     ok: false,
-                    message: 'Error' //this should stay vague in order to keep valid registered email addresses unknown
+                    code: 'passwordResetRequestFailed' // Keep the response vague to avoid revealing registered email addresses.
                 });
             }
 
-            const result = await passwordResetRequest(email);
+            const result = await passwordResetRequest(
+                email,
+                request.body?.language
+            );
             return reply.code(result.statusCode).send({
                 ok: result.ok,
-                message: result.message
+                code: result.code
             });
         }
     );
@@ -85,16 +89,16 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
 
             if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) {
                 return reply.code(400).send({
-                    message: 'Invalid or expired verification token'
+                    code: 'invalidVerificationToken'
                 });
             }
             if (typeof password !== 'string') {
-                return reply.code(400).send({ message: 'Invalid password' });
+                return reply.code(400).send({ code: 'invalidPassword' });
             }
 
             const passwordError = validatePassword(password);
             if (passwordError) {
-                return reply.code(400).send({ message: passwordError });
+                return reply.code(400).send({ code: passwordError });
             }
 
             const password_reset_token_hash = createHash('sha256')
@@ -105,7 +109,7 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
             );
             if (!user) {
                 return reply.code(400).send({
-                    message: 'Invalid or expired verification token'
+                    code: 'invalidVerificationToken'
                 });
             }
 
@@ -114,7 +118,7 @@ export function registerPasswordResetRoutes(fastify: FastifyInstance) {
             await deletePasswordResetToken(user.email);
             return reply.code(200).send({
                 ok: true,
-                message: 'Password reset successfully'
+                code: 'passwordResetSuccessful'
             });
         }
     );

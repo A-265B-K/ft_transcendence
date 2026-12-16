@@ -50,16 +50,6 @@ server {
     }
 
 	# Frontend
-    location = /privacy {
-        alias /var/www/pages/privacy.html;
-        default_type text/html;
-    }
-
-    location = /terms {
-        alias /var/www/pages/terms.html;
-        default_type text/html;
-    }
-
     location = /legal.css {
         alias /var/www/pages/legal.css;
         default_type text/css;

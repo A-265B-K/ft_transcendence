@@ -21,7 +21,7 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         const code = data?.code;
         if (typeof code !== 'string' || !/^[A-Z0-9]{6}$/.test(code)) {
             socket.emit('join_error', {
-                message: 'Invalid room code'
+                code: 'invalidRoomCode'
             });
 
             return;
@@ -31,7 +31,7 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
 
         if (!room) {
             socket.emit('join_error', {
-                message: 'Room not found'
+                code: 'roomNotFound'
             });
             return;
         }
@@ -42,7 +42,7 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         const name = data?.name;
         if (typeof name !== 'string') {
             socket.emit('join_error', {
-                message: 'Invalid room name'
+                code: 'invalidRoomName'
             });
             return;
         }
@@ -50,20 +50,20 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
 
         if (!trimmedName) {
             socket.emit('join_error', {
-                message: 'Room name is required'
+                code: 'roomNameRequired'
             });
             return;
         }
 
         if (trimmedName.length > 30) {
             socket.emit('join_error', {
-                message: 'Room name is too long'
+                code: 'roomNameTooLong'
             });
             return;
         }
         if (roomManager.nameExists(trimmedName)) {
             socket.emit('join_error', {
-                message: 'Room name is taken'
+                code: 'roomNameTaken'
             });
             return;
         }
@@ -78,7 +78,7 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         const roomId = data?.roomId;
         if (typeof roomId !== 'string' || !roomId) {
             socket.emit('join_error', {
-                message: 'Invalid room'
+                code: 'invalidRoom'
             });
 
             return;
@@ -88,7 +88,7 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
 
         if (!room) {
             socket.emit('join_error', {
-                message: 'Room not found'
+                code: 'roomNotFound'
             });
 
             return;
@@ -102,13 +102,13 @@ export const registerRoomsHandlers = (context: ConnectionContext) => {
         const code = data?.code;
         if (typeof code !== 'string' || !/^[A-Z0-9]{6}$/.test(code)) {
             socket.emit('join_error', {
-                message: 'Invalid room code'
+                code: 'invalidRoomCode'
             });
             return null;
         }
         const room = roomManager.getRoomByCode(code);
         if (!room) {
-            socket.emit('join_error', { message: 'Room not found' });
+            socket.emit('join_error', { code: 'roomNotFound' });
             return;
         }
 

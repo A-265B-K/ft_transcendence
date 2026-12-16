@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { connectSocket } from '../socket';
+import { translateServerMessage } from '../i18n/serverMessage';
 import type { LoginProps } from './loginProps';
 
 export default function LogIn({
@@ -26,7 +27,7 @@ export default function LogIn({
         }
 
         if (!isValidEmail(email.trim())) {
-            setStatus('Enter a valid email address.');
+            setStatus(t('invalidEmailAddress'));
             return;
         }
 
@@ -53,7 +54,7 @@ export default function LogIn({
             }
 
             if (!response.ok) {
-                setStatus(data.message ?? t('loginFailed'));
+                setStatus(translateServerMessage(data, 'loginFailed'));
                 return;
             }
 
@@ -62,7 +63,7 @@ export default function LogIn({
             connectSocket();
             onLoginSuccess(data.user);
 
-            setStatus(data.message ?? t('loginSuccessful'));
+            setStatus(translateServerMessage(data, 'loginSuccessful'));
         } catch {
             setStatus(t('backendSignInError'));
         }

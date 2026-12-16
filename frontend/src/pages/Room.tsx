@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { LobbyRoom, JoinedPayload } from '../types/game';
 import { useTranslation } from 'react-i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
 
 type RoomProps = {
     joinedData: JoinedPayload | null;
@@ -46,10 +47,10 @@ export default function Room({ joinedData, onStartGame }: RoomProps) {
             setError('');
         };
 
-        const handleJoinError = ({ message }: { message: string }) => {
-            console.error('Could not restore room:', message);
+        const handleJoinError = (payload: { code?: string }) => {
+            console.error('Could not restore room:', payload.code);
 
-            setError(message);
+            setError(translateServerMessage(payload, 'roomJoinFailed'));
             setLoading(false);
         };
         const handleGameStart = (data: {
@@ -185,7 +186,7 @@ export default function Room({ joinedData, onStartGame }: RoomProps) {
 
                 {error && (
                     <div className="mb-4 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">
-                        {t(error)}
+                        {t(error, { defaultValue: error })}
                     </div>
                 )}
 

@@ -13,6 +13,7 @@ type RegisterBody = {
     acceptedTerms: boolean;
     email: string;
     password: string;
+    language?: string;
 };
 
 type SignInBody = {
@@ -62,32 +63,33 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
                 typeof password !== 'string' ||
                 !password
             ) {
-                return reply.code(400).send({ message: 'Missing fields' });
+                return reply.code(400).send({ code: 'missingFields' });
             }
             const normalizedEmail =
                 typeof email === 'string' ? email.trim() : email;
             if (!isValidEmail(normalizedEmail)) {
-                return reply
-                    .code(400)
-                    .send({ message: 'Invalid email address' });
+                return reply.code(400).send({ code: 'invalidEmailAddress' });
             }
             if (acceptedPrivacy !== true || acceptedTerms !== true) {
                 return reply.code(400).send({
-                    message:
+                    code:
                         acceptedPrivacy !== true
-                            ? 'You must accept the privacy policy'
-                            : 'You must accept the terms of service'
+                            ? 'acceptPrivacyPolicy'
+                            : 'acceptTerms'
                 });
             }
 
             const result = await registerUser({
                 username: username.trim(),
                 email: normalizedEmail,
-                password
+                password,
+                ...(request.body?.language
+                    ? { language: request.body.language }
+                    : {})
             });
 
             return reply.code(result.statusCode).send({
-                message: result.message,
+                code: result.code,
                 user: result.user
             });
         }
@@ -124,12 +126,10 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             const normalizedEmail =
                 typeof email === 'string' ? email.trim() : email;
             if (!isValidEmail(normalizedEmail)) {
-                return reply
-                    .code(400)
-                    .send({ message: 'Invalid email address' });
+                return reply.code(400).send({ code: 'invalidEmailAddress' });
             }
             if (typeof password !== 'string' || !password.trim()) {
-                return reply.code(400).send({ message: 'Missing fields' });
+                return reply.code(400).send({ code: 'missingFields' });
             }
 
             const result = await SignInUser({
@@ -181,7 +181,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             // Handle the authentication result and send the appropriate response
             if (!result.ok) {
                 return reply.code(result.statusCode).send({
-                    message: result.message
+                    code: result.code
                 });
             }
             if (result.requireTwoFactor) {
@@ -193,7 +193,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
                     path: '/'
                 });
                 return reply.code(200).send({
-                    message: result.message,
+                    code: result.code,
                     requireTwoFactor: true
                 });
             }
@@ -205,7 +205,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
                 path: '/'
             });
             return reply.code(result.statusCode).send({
-                message: result.message,
+                code: result.code,
                 requireTwoFactor: false,
                 user: result.user
             });
@@ -216,7 +216,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         const session_id = request.cookies.session_id;
         if (!session_id) {
             return reply.code(401).send({
-                message: 'Not logged in'
+                code: 'notLoggedIn'
             });
         }
 
@@ -227,7 +227,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         const user = await getCurrentUser(session_id_hash);
         if (!user) {
             return reply.code(401).send({
-                message: 'Invalid session'
+                code: 'invalidSession'
             });
         }
 
@@ -254,13 +254,13 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             });
 
             return {
-                message: 'Logged out'
+                code: 'loggedOut'
             };
         } catch (error) {
             console.error('[logout] failed:', error);
 
             return reply.code(500).send({
-                message: 'Logout failed'
+                code: 'logoutFailed'
             });
         }
     });

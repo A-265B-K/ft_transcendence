@@ -5,9 +5,11 @@ import {
     changeEmailVerified
 } from '../security/repository/userRepository.js';
 import { insertSessionById } from '../security/repository/sessionRepository.js';
+import { getSupportedLanguage } from '../security/auth/emailTemplates.js';
 
 type VerifyEmailQuery = {
     token?: string;
+    language?: string;
 };
 
 export function registerEmailVerificationRoutes(fastify: FastifyInstance) {
@@ -15,17 +17,19 @@ export function registerEmailVerificationRoutes(fastify: FastifyInstance) {
         '/verify-email',
         async (request, reply) => {
             const { token } = request.query;
+            const language = getSupportedLanguage(request.query.language);
             reply.header('Referrer-Policy', 'no-referrer');
 
+            const redirectWithCode = (code: string) =>
+                reply.redirect(
+                    `/email-verification?code=${code}&language=${language}`
+                );
+
             if (!token) {
-                return reply.code(400).send({
-                    message: 'Missing token'
-                });
+                return redirectWithCode('missingVerificationToken');
             }
             if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) {
-                return reply.code(400).send({
-                    message: 'Invalid or expired verification token'
-                });
+                return redirectWithCode('invalidVerificationToken');
             }
 
             try {
@@ -37,9 +41,7 @@ export function registerEmailVerificationRoutes(fastify: FastifyInstance) {
                     verification_token_hash
                 );
                 if (!user) {
-                    return reply.code(400).send({
-                        message: 'Invalid or expired verification token'
-                    });
+                    return redirectWithCode('invalidVerificationToken');
                 }
 
                 await changeEmailVerified(user.id);
@@ -65,9 +67,7 @@ export function registerEmailVerificationRoutes(fastify: FastifyInstance) {
                     error instanceof Error ? error.message : 'Unknown error'
                 );
 
-                return reply.code(500).send({
-                    message: 'Email verification failed'
-                });
+                return redirectWithCode('emailVerificationFailed');
             }
         }
     );

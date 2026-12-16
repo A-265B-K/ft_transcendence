@@ -1,11 +1,23 @@
 import { validatePassword } from '../validation/validatePassword';
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { translateServerMessage } from '../i18n/serverMessage';
+import i18n from '../i18n';
 
 import type { ResetPasswordProps } from './resetPasswordProps';
 
 export default function ResetPassword({ onBack }: ResetPasswordProps) {
     const { t } = useTranslation();
+    const language = new URLSearchParams(window.location.search).get(
+        'language'
+    );
+
+    useEffect(() => {
+        if (language && ['en', 'ru', 'uk', 'nl', 'fr'].includes(language)) {
+            void i18n.changeLanguage(language);
+            localStorage.setItem('language', language);
+        }
+    }, [language]);
 
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -28,7 +40,7 @@ export default function ResetPassword({ onBack }: ResetPasswordProps) {
 
         const passwordError = validatePassword(password);
         if (passwordError) {
-            setStatus(passwordError);
+            setStatus(t(passwordError));
             return;
         }
 
@@ -59,17 +71,13 @@ export default function ResetPassword({ onBack }: ResetPasswordProps) {
             const data = await response.json();
 
             if (!response.ok) {
-                setStatus(
-                    typeof data.message === 'string'
-                        ? t(data.message, { defaultValue: data.message })
-                        : t('passwordResetFailed')
-                );
+                setStatus(translateServerMessage(data, 'passwordResetFailed'));
                 return;
             }
 
             setSuccess(true);
 
-            setStatus(data.message ?? t('passwordResetSuccessful'));
+            setStatus(translateServerMessage(data, 'passwordResetSuccessful'));
         } catch {
             setStatus(t('backendError'));
         } finally {

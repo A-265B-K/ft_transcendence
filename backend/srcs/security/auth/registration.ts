@@ -4,6 +4,10 @@ import { randomBytes, createHash } from 'node:crypto';
 import { getEmailCredentials } from '../vault/client.js';
 import nodemailer from 'nodemailer';
 import { validatePassword } from './validatePassword.js';
+import {
+    getEmailTranslations,
+    getSupportedLanguage
+} from './emailTemplates.js';
 
 const emailCredentials = await getEmailCredentials();
 
@@ -19,18 +23,19 @@ type registerPayload = {
     username: string;
     email: string;
     password: string;
+    language?: string;
 };
 export async function registerUser(payload: registerPayload) {
-    const { username, email, password } = payload;
+    const { username, email, password, language = 'en' } = payload;
     if (!username || !email || !password) {
         return {
             ok: false,
             statusCode: 400,
-            message: 'Missing fields'
+            code: 'missingFields'
         };
     }
     if (typeof password !== 'string') {
-        return { ok: false, statusCode: 400, message: 'Invalid password' };
+        return { ok: false, statusCode: 400, code: 'invalidPassword' };
     }
 
     const check = validatePassword(password);
@@ -38,13 +43,15 @@ export async function registerUser(payload: registerPayload) {
         return {
             ok: false,
             statusCode: 400,
-            message: check
+            code: check
         };
     }
     try {
         const passwordHash = await bcrypt.hash(password, 12);
 
         const verification_token = randomBytes(32).toString('hex');
+        const supportedLanguage = getSupportedLanguage(language);
+        const emailText = getEmailTranslations(supportedLanguage);
         const verification_token_hash = createHash('sha256')
             .update(verification_token)
             .digest('hex');
@@ -56,7 +63,7 @@ export async function registerUser(payload: registerPayload) {
         );
 
         const baseUrl = process.env.HOSTNAME;
-        const verificationUrl = `https://${baseUrl}:8443/verify-email?token=${verification_token}`;
+        const verificationUrl = `https://${baseUrl}:8443/verify-email?token=${verification_token}&language=${supportedLanguage}`;
 
         try {
             await emailTransporter.verify();
@@ -65,16 +72,16 @@ export async function registerUser(payload: registerPayload) {
             await emailTransporter.sendMail({
                 from: emailCredentials.username,
                 to: user.email,
-                subject: 'Verify your email',
+                subject: emailText.verificationSubject,
 
                 html: `
-				<h2>Welcome!</h2>
+				<h2>${emailText.welcomeHeading}</h2>
 
-				<p>Please verify your email.</p>
+				<p>${emailText.verificationInstructions}</p>
 
 				<p>
 					<a href="${verificationUrl}">
-						Verify Email
+						${emailText.verificationLink}
 					</a>
 				</p>
 			`
@@ -86,7 +93,7 @@ export async function registerUser(payload: registerPayload) {
         return {
             ok: true,
             statusCode: 201,
-            message: 'User registered',
+            code: 'accountCreated',
             user
         };
     } catch (error) {
@@ -99,14 +106,14 @@ export async function registerUser(payload: registerPayload) {
             return {
                 ok: false,
                 statusCode: 409,
-                message: 'Invalid input'
+                code: 'accountAlreadyExists'
             };
         }
         console.error('[auth.registerUser] failed:', error);
         return {
             ok: false,
             statusCode: 500,
-            message: 'Database insert failed'
+            code: 'registrationFailed'
         };
     }
 }

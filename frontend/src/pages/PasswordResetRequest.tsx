@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { translateServerMessage } from '../i18n/serverMessage';
 
 export default function PasswordResetRequest() {
     const navigate = useNavigate();
@@ -20,16 +22,20 @@ export default function PasswordResetRequest() {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({})
+                body: JSON.stringify({
+                    language: i18n.resolvedLanguage ?? i18n.language
+                })
             });
 
             const data = await response.json();
 
             setMessage(
-                data.message ??
-                    (response.ok
-                        ? t('passwordResetRequestSent')
-                        : t('passwordResetRequestFailed'))
+                translateServerMessage(
+                    data,
+                    response.ok
+                        ? 'passwordResetRequestSent'
+                        : 'passwordResetRequestFailed'
+                )
             );
         } catch {
             setMessage(t('backendError'));

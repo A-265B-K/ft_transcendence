@@ -2,6 +2,8 @@ import { validatePassword } from '../validation/validatePassword';
 import { isValidEmail } from '../validation/validateEmail';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { translateServerMessage } from '../i18n/serverMessage';
 import type { SignupProps } from './signUpProps';
 
 export default function Signup({ onBack }: SignupProps) {
@@ -29,7 +31,7 @@ export default function Signup({ onBack }: SignupProps) {
         }
 
         if (!isValidEmail(email.trim())) {
-            setStatus('Enter a valid email address.');
+            setStatus(t('invalidEmailAddress'));
             return;
         }
 
@@ -40,7 +42,7 @@ export default function Signup({ onBack }: SignupProps) {
 
         const passwordError = validatePassword(password);
         if (passwordError) {
-            setStatus(passwordError);
+            setStatus(t(passwordError));
             return;
         }
 
@@ -67,22 +69,19 @@ export default function Signup({ onBack }: SignupProps) {
                     email: email.trim(),
                     password,
                     acceptedPrivacy,
-                    acceptedTerms
+                    acceptedTerms,
+                    language: i18n.resolvedLanguage ?? i18n.language
                 })
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                setStatus(
-                    typeof data.message === 'string'
-                        ? t(data.message, { defaultValue: data.message })
-                        : t('signupFailed')
-                );
+                setStatus(translateServerMessage(data, 'signupFailed'));
                 return;
             }
 
-            setStatus(data.message ?? t('accountCreated'));
+            setStatus(translateServerMessage(data, 'accountCreated'));
         } catch {
             setStatus(t('backendRegisterError'));
         }

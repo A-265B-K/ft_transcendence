@@ -119,7 +119,7 @@ export class RoomManager {
         const room = this.getRoomById(roomId);
         if (!room) {
             socket.emit('join_error', {
-                message: 'Room not found'
+                code: 'roomNotFound'
             });
             return null;
         }
@@ -136,7 +136,7 @@ export class RoomManager {
 
         if (!room) {
             socket.emit('join_error', {
-                message: 'Room not found'
+                code: 'roomNotFound'
             });
             return null;
         }
